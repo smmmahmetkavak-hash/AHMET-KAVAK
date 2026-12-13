@@ -134,6 +134,10 @@ button{font-family:inherit;cursor:pointer;border:none}
 .ligSatir{display:flex;align-items:center;gap:12px;background:#f6ead0;border-radius:14px;padding:6px 14px}
 .ligSatir b{flex:1;font-size:18px}.ligSatir.ben{outline:4px solid #ffd23f}.ligSatir.kilitli{opacity:.6}
 #lig .not{color:#fff;max-width:380px;background:rgba(0,0,0,.3);border-radius:12px;padding:12px}
+
+.yuva.uyari{box-shadow:inset 0 0 0 3px rgba(255,80,80,.75),inset 0 2px 6px rgba(0,0,0,.6);animation:uyari 1s infinite}
+@keyframes uyari{50%{box-shadow:inset 0 0 0 3px rgba(255,80,80,.2),inset 0 2px 6px rgba(0,0,0,.6)}}
+#tepsiYuva{gap:10px}
 </style></head>
 <body>
 <section id="giris" class="ekran kilim">
@@ -662,7 +666,7 @@ function tiplerFor(n, ciftSayisi, r){
 const TEPSI_BOLUM=10, SERIT_BOLUM=20, GIZLI_BOLUM=31;
 function gizliOran(n){ if(n<GIZLI_BOLUM) return 0; if(n<=50) return .10 + (n-GIZLI_BOLUM)/(50-GIZLI_BOLUM)*.05; return Math.min(.25, .15 + (n-50)/350*.10); }
 function seritVar(n){ return n>=SERIT_BOLUM && (n%3===2 || n%10===0); }
-function tepsiVar(n){ return n>=TEPSI_BOLUM; }
+function tepsiVar(n){ return true; }
 
 function bolumOlustur(n){
   const r=rngOf(n*2654435761 ^ 0x5bd1e995), hedef=tasSayisi(n);
@@ -844,10 +848,10 @@ let O=null; // oyun durumu
 function oyunBaslat(n){
   const b=bolumOlustur(n), c=sehirOf(n), s=SEHIRLER[c];
   O={ n, c, b, tiles:b.tiles, secili:null, gecmis:[], ipucu:3, karistirma:3, yardim:0, sure:0, bitti:false, r:rngOf(Date.now()),
-      puan:0, kombo:0, sonEs:0, ilk:true };
+      puan:0, kombo:0, sonEs:0, ilk:true, tepsi:[] };
   kayit.son=n; kaydet();
   $('#oyunSehir').textContent=s.ad; $('#oyunNo').textContent=`Bölüm ${n}`;
-  $('#tepsi').style.display=b.tepsi?'':'none';
+  
   $('#serit').style.display=b.seritSay?'':'none';
   ekran('oyun'); ciz(); sayacGuncelle(); butonGuncelle(); puanGuncelle();
   clearInterval(oyunBaslat.t); oyunBaslat.t=setInterval(()=>{ if(O&&!O.bitti&&!$('#perde').classList.contains('aktif')) { O.sure++; sayacGuncelle(); } },1000);
@@ -855,7 +859,6 @@ function oyunBaslat(n){
   if(n===1 && !kayit.ogretici) ogreticiGoster();
   else if(b.gizliOran>0 && !kayit.tanit.gizli) tanit('gizli','Minik','Bazı taşların <b>arkası dönük</b>! Üstündeki taşları kaldırıp taşı serbest bırakınca kendiliğinden döner ve resmi görünür.');
   else if(b.seritSay && !kayit.tanit.serit) tanit('serit','Fıstık','Alttaki <b>kayan rafta</b> taşlar var! Raftaki taşların hepsi serbest; parmağınla kaydırıp istediğini seçebilirsin.');
-  else if(b.tepsi && !kayit.tanit.tepsi) tanit('tepsi','Bilge','Yeni: Üstteki <b>4 yuvalı tepsi</b>! Bir taşı seç, sonra boş yuvaya dokun; taş kenara alınır. Altındaki taşlar açılır, tepsideki taşı sonra eşleştirirsin.');
   else if((n-1)%SEHIR_BASINA===0) sehirTanit(c);
 }
 function tanit(anahtar, ad, metin){
@@ -865,8 +868,8 @@ function tanit(anahtar, ad, metin){
 }
 function ogreticiGoster(){
   perde(`<h2>Hoş geldin!</h2><div class="konusma">${baykusSvg('Bilge',70)}<div class="balon">
-   Ben <b>Bilge</b>! Aynı resimli <b>iki taşa</b> dokun, ikisi birden kaybolsun.<br><br>
-   Ama dikkat: Bir taşı alabilmek için <b>üstünde taş olmamalı</b> ve <b>sağı ya da solu boş</b> olmalı. Koyu görünen taşlar henüz alınamaz.</div></div>
+   Ben <b>Bilge</b>! Bir taşa dokun, yukarıdaki <b>tepsiye</b> gitsin. Aynı resimden <b>iki taş</b> tepside buluşunca ikisi birden kaybolur.<br><br>
+   Tepside sadece <b>4 yer</b> var! 4 yuva eşleşmeden dolarsa bölüm biter. Koyu görünen taşlar henüz alınamaz: üstünde taş olmamalı, sağı ya da solu boş olmalı.</div></div>
    <div class="dugmeler"><button class="btn" id="tamam">Başlayalım!</button></div>`);
   $('#tamam').onclick=()=>{ kayit.ogretici=true; kaydet(); perdeKapat(); };
 }
@@ -911,13 +914,11 @@ function ciz(){
   tepsiCiz(); seritCiz(); durumGuncelle();
 }
 function tepsiCiz(){
-  if(!O.b.tepsi) return;
   const raf=$('#tepsiYuva'); raf.innerHTML=''; golgeAyarla(raf, 46);
   for(let k=0;k<4;k++){
-    const y=document.createElement('div'); y.className='yuva';
-    const t=O.tiles.find(x=>!x.removed && x.tepsi===k);
-    if(t) y.appendChild(tasEl(t));
-    else y.onpointerdown=(ev)=>{ ev.preventDefault(); tepsiyeKoy(k); };
+    const y=document.createElement('div'); y.className='yuva'+(O.tepsi.length>=3&&k===3&&!O.tepsi[3]?' uyari':'');
+    const t=O.tepsi[k];
+    if(t){ const e=tasEl(t); e.onpointerdown=null; y.appendChild(e); }
     raf.appendChild(y);
   }
 }
@@ -960,64 +961,98 @@ function ucanYazi(metin, el){
   const d=document.createElement('div'); d.className='ucan'; d.innerHTML=metin;
   d.style.left=(r.left+r.width/2)+'px'; d.style.top=r.top+'px'; document.body.appendChild(d); setTimeout(()=>d.remove(),1000);
 }
+function ucur(el, hedef, sonra){
+  if(!el || !hedef){ sonra(); return; }
+  const r1=el.getBoundingClientRect(), r2=hedef.getBoundingClientRect();
+  const k=el.cloneNode(true); k.classList.remove('kapali','secili','ipucu','sallan');
+  k.style.cssText=`position:fixed;left:${r1.left}px;top:${r1.top}px;width:${r1.width}px;height:${r1.height}px;z-index:100002;margin:0;transition:all .22s ease-in;transform:none`;
+  golgeAyarla(k, r1.width); document.body.appendChild(k); el.style.visibility='hidden';
+  requestAnimationFrame(()=>{ k.style.left=r2.left+'px'; k.style.top=(r2.top-3)+'px'; k.style.width='46px'; k.style.height='58px'; golgeAyarla(k,46); });
+  setTimeout(()=>{ k.remove(); sonra(); },230);
+}
+let mesgul=false;
 function tikla(t){
-  if(O.bitti) return;
-  if(!isFree(t,O.tiles)){ SES.hata(); t.el.classList.remove('sallan'); void t.el.offsetWidth; t.el.classList.add('sallan'); return; }
-  if(O.secili===t){ O.secili=null; durumGuncelle(); return; }
-  if(O.secili && O.secili.type===t.type){
-    const a=O.secili; O.secili=null;
-    const simdi=Date.now(); O.kombo = (simdi-O.sonEs<4000) ? Math.min(5,O.kombo+1) : 1; O.sonEs=simdi;
-    const kazanc=10*O.kombo; O.puan+=kazanc; puanGuncelle();
-    ucanYazi(O.kombo>1?`+${kazanc} <small>Kombo x${O.kombo}!</small>`:`+${kazanc}`, t.el);
-    O.gecmis.push({tip:'es', a, b:t, at:a.tepsi, bt:t.tepsi, kazanc});
-    a.removed=t.removed=true;
-    SES.eslesme(); const ti=TIP[t.type]; tost(ti.ad + (ti.yer? ' • '+ti.yer : ''));
-    const tepsidenMi = a.tepsi!=null || t.tepsi!=null, seritMi=a.serit||t.serit;
-    [a,t].forEach(x=>{ x.el.classList.add('gidiyor'); const el=x.el; setTimeout(()=>el.remove(),260); x.el=null; });
-    if(tepsidenMi) setTimeout(()=>{ if(!O.bitti) tepsiCiz(); },270);
-    if(seritMi) setTimeout(()=>{ if(!O.bitti) seritCiz(); },270);
-    durumGuncelle(); butonGuncelle(); kontrol(); return;
-  }
-  O.secili=t; SES.sec(); durumGuncelle();
-}
-function tepsiyeKoy(k){
-  if(O.bitti) return;
-  const t=O.secili;
-  if(!t){ tost('Önce bir taş seç, sonra boş yuvaya dokun'); return; }
+  if(O.bitti || mesgul) return;
   if(t.tepsi!=null) return;
-  O.gecmis.push({tip:'tepsi', t}); t.tepsi=k; O.secili=null; SES.sec();
-  ciz(); butonGuncelle(); kontrol();
+  if(!isFree(t,O.tiles)){ SES.hata(); t.el.classList.remove('sallan'); void t.el.offsetWidth; t.el.classList.add('sallan'); return; }
+  if(O.tepsi.length>=4) return;
+  SES.sec(); mesgul=true;
+  const k=O.tepsi.length, hedef=$('#tepsiYuva').children[k], el=t.el;
+  t.tepsi=k; O.tepsi.push(t);
+  O.gecmis.push({tip:'tepsi', t});
+  ucur(el, hedef, ()=>{
+    mesgul=false;
+    if(el && el.parentNode && el.closest('#tasAlani,#seritIc')) el.remove();
+    t.el=null;
+    const es=O.tepsi.find(x=>x!==t && x.type===t.type);
+    if(es) eslestir(es, t); else { tepsiCiz(); if(t.serit) seritCiz(); durumGuncelle(); butonGuncelle(); kontrol(); }
+  });
+  durumGuncelle();
 }
-function takildiMi(){
-  if(serbestCift(O.tiles)) return false;
-  if(O.b.tepsi){
-    const dolu=O.tiles.filter(t=>!t.removed && t.tepsi!=null).length;
-    const tasinabilir=O.tiles.some(t=>!t.removed && t.tepsi==null && isFree(t,O.tiles));
-    if(dolu<4 && tasinabilir) return false;
-  }
-  return true;
+function eslestir(a, t){
+  const simdi=Date.now(); O.kombo = (simdi-O.sonEs<4000) ? Math.min(5,O.kombo+1) : 1; O.sonEs=simdi;
+  const kazanc=10*O.kombo; O.puan+=kazanc; puanGuncelle();
+  tepsiCiz();
+  const yuvalar=$('#tepsiYuva').children;
+  const ea=yuvalar[O.tepsi.indexOf(a)]?.firstChild, et=yuvalar[O.tepsi.indexOf(t)]?.firstChild;
+  ucanYazi(O.kombo>1?`+${kazanc} <small>Kombo x${O.kombo}!</small>`:`+${kazanc}`, et);
+  [ea,et].forEach(e=>e&&e.classList.add('gidiyor'));
+  O.gecmis.push({tip:'es', a, b:t, at:O.tepsi.indexOf(a), kazanc});
+  SES.eslesme(); const ti=TIP[t.type]; tost(ti.ad + (ti.yer? ' • '+ti.yer : ''));
+  mesgul=true;
+  setTimeout(()=>{
+    mesgul=false;
+    a.removed=t.removed=true; a.el=t.el=null;
+    O.tepsi=O.tepsi.filter(x=>x!==a && x!==t); O.tepsi.forEach((x,i)=>x.tepsi=i);
+    tepsiCiz(); if(a.serit||t.serit) seritCiz(); durumGuncelle(); butonGuncelle(); kontrol();
+  },280);
 }
 function kontrol(){
   if(O.tiles.every(t=>t.removed)){ kazandin(); return; }
-  if(takildiMi()) setTimeout(takildin, 500);
+  if(O.tepsi.length>=4){ setTimeout(tepsiDoldu, 350); return; }
+  const tahtadaSerbest=O.tiles.some(t=>!t.removed && t.tepsi==null && isFree(t,O.tiles));
+  if(!tahtadaSerbest) setTimeout(takildin, 400);
+}
+function tepsiCiftCoz(){ // karıştırmadan sonra tepside çift oluşursa eşleştir
+  for(let i=0;i<O.tepsi.length;i++) for(let j=i+1;j<O.tepsi.length;j++) if(O.tepsi[i].type===O.tepsi[j].type){ eslestir(O.tepsi[i],O.tepsi[j]); return; }
+}
+function tepsiDoldu(){
+  if(O.bitti) return;
+  O.bitti=true; SES.hata();
+  perde(`<h2>Tepsi doldu!</h2><div class="konusma">${baykusSvg('Fıstık',64)}<div class="balon"><b>Fıstık:</b> 4 yuvanın hepsi doldu ama eşleşme olmadı. Bu bölüm bitti… ama bir şansın daha var!</div></div>
+   <div class="dugmeler" style="flex-direction:column;align-items:stretch">
+    <button class="btn reklam" id="tdRek">▶ Reklam izle, taşları geri koy</button>
+    <button class="btn mavi kucuk" id="tdBas">↻ Bölümü tekrar oyna</button>
+    <button class="btn mavi kucuk" id="tdMenu">☰ Bölümler</button></div>`);
+  $('#tdRek').onclick=()=>{ perdeKapat(); reklamIzle(()=>{ O.bitti=false; O.tepsi.forEach(t=>t.tepsi=null); O.tepsi=[]; O.gecmis=O.gecmis.filter(h=>h.tip!=='tepsi'); ciz(); butonGuncelle(); tost('Taşlar yerine döndü, devam!'); }); };
+  $('#tdBas').onclick=()=>{ perdeKapat(); oyunBaslat(O.n); };
+  $('#tdMenu').onclick=()=>{ perdeKapat(); seviyelerGoster(O.c); };
 }
 function takildin(){
   if(O.bitti) return;
-  perde(`<h2>Hamle kalmadı!</h2><div class="konusma">${baykusSvg('Fıstık',64)}<div class="balon"><b>Fıstık:</b> Eşleşecek serbest taş kalmadı. Taşları karıştıralım mı?</div></div>
+  perde(`<h2>Hamle kalmadı!</h2><div class="konusma">${baykusSvg('Fıstık',64)}<div class="balon"><b>Fıstık:</b> Alınabilecek taş kalmadı. Taşları karıştıralım mı?</div></div>
    <div class="dugmeler" style="flex-direction:column;align-items:stretch">
     ${O.karistirma>0?`<button class="btn" id="tkKar">🔀 Karıştır (${O.karistirma} hak)</button>`:''}
     <button class="btn reklam" id="tkRek">▶ Reklam izle, ücretsiz karıştır</button>
     <button class="btn mavi kucuk" id="tkBas">↻ Baştan başla</button></div>`);
   if(O.karistirma>0) $('#tkKar').onclick=()=>{ perdeKapat(); karistirBtn(); };
-  $('#tkRek').onclick=()=>{ perdeKapat(); reklamIzle(()=>{ karistir(O.tiles,O.r); O.secili=null; ciz(); tost('Taşlar karıştırıldı'); kontrol(); }); };
+  $('#tkRek').onclick=()=>{ perdeKapat(); reklamIzle(()=>{ karistir(O.tiles,O.r); ciz(); tost('Taşlar karıştırıldı'); tepsiCiftCoz(); }); };
   $('#tkBas').onclick=()=>{ perdeKapat(); oyunBaslat(O.n); };
 }
 function geriAl(){
-  if(!O.gecmis.length||O.bitti) return;
+  if(!O.gecmis.length||O.bitti||mesgul) return;
   const h=O.gecmis.pop();
-  if(h.tip==='es'){ h.a.removed=h.b.removed=false; h.a.tepsi=h.at; h.b.tepsi=h.bt; O.puan=Math.max(0,O.puan-h.kazanc); O.kombo=0; puanGuncelle(); }
-  else h.t.tepsi=null;
-  O.secili=null; ciz(); butonGuncelle();
+  if(h.tip==='es'){
+    // eşleşmeyi geri al: ilk taş tepsiye, ikinci taş yerine
+    h.a.removed=h.b.removed=false; h.b.tepsi=null;
+    O.tepsi.splice(Math.min(h.at,O.tepsi.length),0,h.a); O.tepsi.forEach((x,i)=>x.tepsi=i);
+    O.puan=Math.max(0,O.puan-h.kazanc); O.kombo=0; puanGuncelle();
+    // son 'tepsi' kaydı (b'nin tepsiye gelişi) da geri alınmış sayılır
+    const i=O.gecmis.map(x=>x.tip==='tepsi'&&x.t===h.b).lastIndexOf(true); if(i>=0) O.gecmis.splice(i,1);
+  } else {
+    O.tepsi=O.tepsi.filter(x=>x!==h.t); h.t.tepsi=null; O.tepsi.forEach((x,i)=>x.tepsi=i);
+  }
+  ciz(); butonGuncelle();
 }
 function hakBitti(tur, ver){
   perde(`<h2>${tur} hakkın bitti</h2><div class="konusma">${baykusSvg('Minik',60)}<div class="balon"><b>Minik:</b> Kısa bir reklam izlersen sana 1 ${tur.toLowerCase()} hakkı veririm!</div></div>
@@ -1028,14 +1063,18 @@ function hakBitti(tur, ver){
 function ipucu(){
   if(O.bitti) return;
   if(O.ipucu<=0){ hakBitti('İpucu', ()=>O.ipucu++); return; }
-  const c=serbestCift(O.tiles); if(!c){ tost('Eşleşen serbest taş yok'); return; }
+  const serbest=O.tiles.filter(t=>!t.removed && t.tepsi==null && isFree(t,O.tiles));
+  let hedef=null;
+  for(const x of O.tepsi){ const e=serbest.find(t=>t.type===x.type); if(e){ hedef=[e]; break; } }
+  if(!hedef){ const g={}; for(const t of serbest){ if(g[t.type]){ hedef=[g[t.type],t]; break; } g[t.type]=t; } }
+  if(!hedef){ tost('Şu an eşleşen serbest taş yok, karıştırmayı dene'); return; }
   O.ipucu--; O.yardim++; butonGuncelle();
-  c.forEach(t=>{ t.el.classList.remove('ipucu'); void t.el.offsetWidth; t.el.classList.add('ipucu'); });
+  hedef.forEach(t=>{ if(!t.el) return; t.el.classList.remove('ipucu'); void t.el.offsetWidth; t.el.classList.add('ipucu'); });
 }
 function karistirBtn(){
   if(O.bitti) return;
   if(O.karistirma<=0){ hakBitti('Karıştırma', ()=>O.karistirma++); return; }
-  if(karistir(O.tiles,O.r)){ O.karistirma--; O.yardim++; O.secili=null; ciz(); butonGuncelle(); tost('Taşlar karıştırıldı'); kontrol(); }
+  if(karistir(O.tiles,O.r)){ O.karistirma--; O.yardim++; ciz(); butonGuncelle(); tost('Taşlar karıştırıldı'); tepsiCiftCoz(); }
 }
 function kazandin(){
   O.bitti=true; SES.kazan();
