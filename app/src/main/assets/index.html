@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#8e1b2b">
+<title>Üç Baykuş Mahjong</title>
+<meta name="claude:search" content="Türk motifli bir mahjong solitaire oyunu. Oyuncu aynı resimli serbest taşları eşleştirerek 20 şehirde 400 bölümü bitirir. Taşlarda tarihi yapılar, hayvanlar, kilim motifleri ve yöresel lezzetler var; üç sevimli baykuş rehberlik eder.">
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:#2a1a0e;background:#1d3b5c}
+button{font-family:inherit;cursor:pointer;border:none}
+.ekran{position:fixed;inset:0;display:none;flex-direction:column}
+.ekran.aktif{display:flex}
+.kilim{background-color:#8e1b2b;background-image:
+  linear-gradient(45deg,rgba(212,160,23,.18) 25%,transparent 25%,transparent 75%,rgba(212,160,23,.18) 75%),
+  linear-gradient(45deg,rgba(212,160,23,.18) 25%,transparent 25%,transparent 75%,rgba(212,160,23,.18) 75%);
+  background-size:28px 28px;background-position:0 0,14px 14px}
+.serit{height:14px;flex:none;background:
+  repeating-linear-gradient(90deg,#d4a017 0 10px,#1f4e9c 10px 20px,#f6ead0 20px 24px,#c0392b 24px 34px,#f6ead0 34px 38px)}
+.btn{background:linear-gradient(#f9d54a,#e0a412);color:#5a2a00;font-weight:800;font-size:20px;padding:14px 26px;border-radius:16px;
+  box-shadow:0 5px 0 #9b6a00,0 8px 14px rgba(0,0,0,.3);transition:transform .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #9b6a00}
+.btn.mavi{background:linear-gradient(#4fa3e6,#1f62b5);color:#fff;box-shadow:0 5px 0 #133d73,0 8px 14px rgba(0,0,0,.3)}
+.btn.kucuk{font-size:15px;padding:9px 14px;border-radius:12px}
+/* giriş */
+#giris{align-items:center;justify-content:space-between}
+#giris .orta{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;text-align:center}
+.logo{background:#f6ead0;border:5px solid #d4a017;border-radius:24px;padding:14px 22px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.logo h1{margin:0;font-size:34px;line-height:1.05;color:#8e1b2b;letter-spacing:.5px}
+.logo h1 span{display:block;color:#1f4e9c;font-size:44px}
+.logo p{margin:6px 0 0;font-weight:700;color:#6b3e1f}
+.baykuslar{display:flex;align-items:flex-end;gap:4px}
+.ikon-btn{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center}
+/* harita */
+.ust{display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(0,0,0,.25);color:#fff;flex:none}
+.ust h2{margin:0;font-size:20px;flex:1}
+.liste{flex:1;overflow-y:auto;padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-content:start}
+.sehir{border-radius:16px;padding:12px;color:#fff;min-height:96px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;
+  box-shadow:0 5px 0 rgba(0,0,0,.3);position:relative;overflow:hidden}
+.sehir b{font-size:19px;text-shadow:0 2px 3px rgba(0,0,0,.35)}
+.sehir small{font-weight:700;opacity:.95}
+.sehir.kilitli{filter:grayscale(.85) brightness(.7)}
+.sehir .kilit{position:absolute;right:10px;top:8px;font-size:22px}
+.seviyeler{grid-template-columns:repeat(4,1fr)}
+.sev{aspect-ratio:1;border-radius:14px;background:#f6ead0;font-weight:900;font-size:22px;color:#8e1b2b;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 0 #b89a5e}
+.sev .y{font-size:12px;color:#d4a017;letter-spacing:1px}
+.sev.kilitli{background:#8f8a80;color:#555;box-shadow:0 4px 0 #555}
+/* oyun */
+#oyun .ust{gap:8px}
+#oyun .baslik{flex:1;line-height:1.1}
+#oyun .baslik b{display:block;font-size:17px}
+#oyun .baslik small{font-size:13px;opacity:.85}
+.rozet{background:rgba(0,0,0,.3);border-radius:10px;padding:5px 9px;font-weight:800;font-size:15px;white-space:nowrap}
+#tahta{flex:1;position:relative;overflow:hidden}
+#tasAlani{position:absolute;left:0;top:0}
+.tas{position:absolute;border-radius:12%;background:linear-gradient(145deg,#fffaf0,#f1e3c4);
+  box-shadow:var(--k1) var(--k1) 0 #e3cf9f,var(--k2) var(--k2) 0 #b99c5f,var(--k3) var(--k3) var(--k3) rgba(0,0,0,.35);
+  transition:transform .12s,opacity .25s,filter .15s}
+.tas svg{position:absolute;left:8%;top:10%;width:84%;height:76%;pointer-events:none}
+.tas i{position:absolute;right:7%;top:5%;width:11%;height:8%;border-radius:40%;pointer-events:none}
+.tas.kapali{filter:brightness(.78) saturate(.8)}
+.tas.secili{transform:translate(-3px,-5px);background:linear-gradient(145deg,#fff7b8,#ffd84a);filter:none}
+.tas.ipucu{animation:ipucu .7s ease-in-out 3}
+@keyframes ipucu{50%{background:linear-gradient(145deg,#c8f7c5,#5fd35a);transform:translateY(-4px)}}
+.tas.sallan{animation:sallan .3s}
+@keyframes sallan{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.tas.gidiyor{opacity:0;transform:scale(1.25) translateY(-14px);pointer-events:none}
+.alt{display:flex;justify-content:center;gap:10px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:rgba(0,0,0,.25);flex:none}
+.alt .btn{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:86px}
+.alt .btn span{font-size:12px;font-weight:800}
+.tost{position:fixed;left:50%;top:76px;transform:translateX(-50%);background:#f6ead0;border:3px solid #d4a017;border-radius:14px;padding:7px 14px;
+  font-weight:800;color:#5a2a00;box-shadow:0 6px 16px rgba(0,0,0,.35);opacity:0;transition:opacity .2s;pointer-events:none;z-index:99999;white-space:nowrap}
+.tost.goster{opacity:1}
+.perde{position:fixed;inset:0;background:rgba(10,20,35,.7);display:none;align-items:center;justify-content:center;z-index:100000;padding:18px}
+.perde.aktif{display:flex}
+.kutu{background:#f6ead0;border:6px solid #d4a017;border-radius:24px;padding:20px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5);animation:gel .3s}
+@keyframes gel{from{transform:scale(.7);opacity:0}}
+.kutu h2{margin:0 0 6px;color:#8e1b2b;font-size:28px}
+.yildizlar{font-size:46px;letter-spacing:6px;margin:4px 0}
+.yildizlar .bos{filter:grayscale(1) opacity(.35)}
+.konusma{display:flex;gap:10px;align-items:flex-end;text-align:left;margin:12px 0}
+.balon{background:#fff;border-radius:16px;padding:10px 12px;font-weight:700;font-size:15px;line-height:1.35;position:relative;flex:1;box-shadow:0 3px 0 #d9c79c}
+.balon b{color:#1f4e9c}
+.dugmeler{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.ust{padding-top:calc(10px + env(safe-area-inset-top))}
+</style></head>
+<body>
+<section id="giris" class="ekran kilim">
+  <div class="serit" style="width:100%"></div>
+  <div class="orta">
+    <div class="baykuslar" id="girisBaykus"></div>
+    <div class="logo"><h1>Üç Baykuş<span>MAHJONG</span></h1><p>Şehir Şehir Türkiye • 400 Bölüm</p></div>
+    <button class="btn" id="oynaBtn">▶ Oyna</button>
+    <button class="btn mavi" id="sehirlerBtn">🗺️ Şehirler</button>
+    <button class="ikon-btn" id="sesBtn" aria-label="Ses">🔊</button>
+  </div>
+  <div class="serit" style="width:100%"></div>
+</section>
+
+<section id="harita" class="ekran kilim">
+  <div class="ust"><button class="ikon-btn" id="haritaGeri" aria-label="Geri">◀</button><h2>Şehirler</h2></div>
+  <div class="liste" id="sehirListe"></div>
+</section>
+
+<section id="seviye" class="ekran">
+  <div class="ust"><button class="ikon-btn" id="sevGeri" aria-label="Geri">◀</button><h2 id="sevBaslik"></h2></div>
+  <div class="liste seviyeler" id="seviyeler"></div>
+</section>
+
+<section id="oyun" class="ekran">
+  <div class="ust">
+    <button class="ikon-btn" id="oyunGeri" aria-label="Geri">◀</button>
+    <div class="baslik"><b id="oyunSehir"></b><small id="oyunNo"></small></div>
+    <span class="rozet" id="kalan"></span><span class="rozet" id="sure"></span>
+  </div>
+  <div id="tahta"><div id="tasAlani"></div></div>
+  <div class="alt">
+    <button class="btn mavi kucuk" id="geriBtn">↶<span>Geri Al</span></button>
+    <button class="btn kucuk" id="ipucuBtn">💡<span>İpucu (<b id="ipucuSay">3</b>)</span></button>
+    <button class="btn mavi kucuk" id="karBtn">🔀<span>Karıştır (<b id="karSay">3</b>)</span></button>
+  </div>
+</section>
+
+<div class="perde" id="perde"></div>
+<div class="tost" id="tost"></div>
+
+<script>
+// ÜÇ BAYKUŞ MAHJONG — taş yüzleri (hepsi özgün çizim, viewBox 0 0 100 100)
+// kat: yer | hayvan | motif | lezzet | sembol
+const K = { lac:'#1f4e9c', tur:'#159a9c', kir:'#c0392b', bor:'#8e1b2b', alt:'#d4a017', yes:'#2e8b57',
+  kah:'#6b3e1f', kre:'#f6ead0', gri:'#7d7d7d', siy:'#222', bey:'#ffffff', tas:'#c9a77a', tas2:'#a8825a', tur2:'#6fd3d0' };
+
+const TILES = [
+// ---------------- TARİHİ YERLER ----------------
+{ id:'galata', kat:'yer', ad:'Galata Kulesi', yer:'İstanbul', svg:`
+  <rect x="30" y="86" width="40" height="6" rx="2" fill="${K.tas2}"/>
+  <path d="M36 86 L38 40 L62 40 L64 86 Z" fill="${K.tas}"/>
+  <rect x="34" y="36" width="32" height="6" rx="1.5" fill="${K.tas2}"/>
+  <rect x="38" y="28" width="24" height="9" fill="#e8d8b8"/>
+  <g fill="${K.lac}"><rect x="40" y="30" width="3" height="5"/><rect x="45" y="30" width="3" height="5"/><rect x="50" y="30" width="3" height="5"/><rect x="55" y="30" width="3" height="5"/></g>
+  <path d="M36 29 L50 6 L64 29 Z" fill="${K.lac}"/>
+  <circle cx="50" cy="6" r="2" fill="${K.alt}"/>
+  <g fill="${K.kah}" opacity=".75"><rect x="47" y="48" width="6" height="9" rx="3"/><rect x="47" y="63" width="6" height="9" rx="3"/><rect x="46" y="76" width="8" height="10" rx="4"/></g>`},
+{ id:'kizkulesi', kat:'yer', ad:'Kız Kulesi', yer:'İstanbul', svg:`
+  <path d="M8 84 Q20 78 32 84 T56 84 T80 84 T96 84 V96 H8Z" fill="${K.tur}"/>
+  <path d="M8 90 Q20 85 32 90 T56 90 T80 90 T96 90" stroke="${K.bey}" stroke-width="2" fill="none" opacity=".7"/>
+  <path d="M20 82 Q50 70 82 82 Z" fill="${K.tas2}"/>
+  <rect x="24" y="58" width="34" height="22" fill="#efe3c8"/>
+  <g fill="${K.lac}"><rect x="28" y="64" width="5" height="8" rx="2.5"/><rect x="37" y="64" width="5" height="8" rx="2.5"/><rect x="46" y="64" width="5" height="8" rx="2.5"/></g>
+  <rect x="58" y="34" width="14" height="46" fill="#efe3c8"/>
+  <rect x="56" y="32" width="18" height="4" fill="${K.tas2}"/>
+  <path d="M58 32 Q65 14 72 32 Z" fill="${K.gri}"/>
+  <line x1="65" y1="10" x2="65" y2="20" stroke="${K.gri}" stroke-width="2"/>
+  <rect x="62" y="42" width="6" height="9" rx="3" fill="${K.lac}"/>`},
+{ id:'anitkabir', kat:'yer', ad:'Anıtkabir', yer:'Ankara', svg:`
+  <rect x="6" y="84" width="88" height="8" fill="${K.tas2}"/>
+  <rect x="12" y="76" width="76" height="8" fill="${K.tas}"/>
+  <rect x="14" y="30" width="72" height="8" fill="#e9dcc0"/>
+  <rect x="12" y="24" width="76" height="7" fill="${K.tas2}"/>
+  <g fill="#efe3c8" stroke="${K.tas2}" stroke-width="1">
+  ${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${17+i*9}" y="38" width="5" height="38"/>`).join('')}</g>
+  <rect x="22" y="44" width="56" height="28" fill="${K.tas2}" opacity=".35"/>`},
+{ id:'peribacasi', kat:'yer', ad:'Peri Bacaları', yer:'Nevşehir', svg:`
+  <circle cx="74" cy="22" r="11" fill="${K.kir}"/><path d="M64 24 Q74 40 84 24" fill="${K.kir}"/>
+  <path d="M66 26 L74 40 L82 26" stroke="${K.alt}" stroke-width="1.5" fill="none"/>
+  <rect x="71" y="39" width="6" height="5" fill="${K.kah}"/>
+  <path d="M6 92 H94 V96 H6Z" fill="${K.tas2}"/>
+  <path d="M14 92 L22 46 L30 92Z" fill="#e2c89c"/><ellipse cx="22" cy="46" rx="8" ry="5" fill="${K.kah}"/>
+  <path d="M34 92 L46 34 L58 92Z" fill="#ead4a8"/><ellipse cx="46" cy="34" rx="10" ry="6" fill="${K.kah}"/>
+  <path d="M60 92 L70 56 L80 92Z" fill="#e2c89c"/><ellipse cx="70" cy="56" rx="7" ry="4.5" fill="${K.kah}"/>
+  <rect x="43" y="66" width="5" height="8" rx="2.5" fill="${K.kah}" opacity=".6"/>`},
+{ id:'pamukkale', kat:'yer', ad:'Pamukkale', yer:'Denizli', svg:`
+  <path d="M10 30 Q50 20 90 30 L90 40 Q50 32 10 40Z" fill="${K.bey}" stroke="#cfd8dc"/>
+  <path d="M14 38 Q50 30 86 38 L86 44 Q50 38 14 44Z" fill="${K.tur2}"/>
+  <path d="M8 46 Q50 38 92 46 L92 56 Q50 48 8 56Z" fill="${K.bey}" stroke="#cfd8dc"/>
+  <path d="M12 54 Q50 46 88 54 L88 60 Q50 54 12 60Z" fill="${K.tur2}"/>
+  <path d="M6 62 Q50 54 94 62 L94 72 Q50 64 6 72Z" fill="${K.bey}" stroke="#cfd8dc"/>
+  <path d="M10 70 Q50 62 90 70 L90 76 Q50 70 10 76Z" fill="${K.tur2}"/>
+  <path d="M4 78 Q50 70 96 78 L96 92 H4Z" fill="${K.bey}" stroke="#cfd8dc"/>
+  <g stroke="#cfd8dc" stroke-width="1.2">${[20,34,48,62,76].map(x=>`<line x1="${x}" y1="80" x2="${x}" y2="90"/>`).join('')}</g>`},
+{ id:'efes', kat:'yer', ad:'Efes Celsus Kütüphanesi', yer:'İzmir', svg:`
+  <rect x="8" y="88" width="84" height="6" fill="${K.tas2}"/>
+  <rect x="12" y="52" width="76" height="5" fill="${K.tas2}"/>
+  <path d="M20 22 L50 10 L80 22Z" fill="${K.tas}"/>
+  <rect x="16" y="22" width="68" height="5" fill="${K.tas2}"/>
+  <g fill="#efe3c8" stroke="${K.tas2}" stroke-width="1">
+   ${[0,1,2,3,4,5].map(i=>`<rect x="${18+i*12}" y="27" width="5" height="25"/>`).join('')}
+   ${[0,1,2,3,4,5].map(i=>`<rect x="${18+i*12}" y="57" width="6" height="31"/>`).join('')}</g>
+  <rect x="44" y="64" width="12" height="24" rx="6" fill="${K.kah}" opacity=".7"/>`},
+{ id:'nemrut', kat:'yer', ad:'Nemrut Dağı', yer:'Adıyaman', svg:`
+  <path d="M2 96 L50 70 L98 96Z" fill="${K.tas2}"/>
+  <path d="M34 36 L50 6 L66 36Z" fill="${K.tas}"/>
+  <ellipse cx="50" cy="56" rx="20" ry="24" fill="#d9bf92"/>
+  <rect x="30" y="34" width="40" height="8" rx="3" fill="${K.tas}"/>
+  <path d="M38 52 h8 M54 52 h8" stroke="${K.kah}" stroke-width="3" stroke-linecap="round"/>
+  <path d="M50 54 L47 64 H53Z" fill="${K.tas2}"/>
+  <path d="M43 70 Q50 74 57 70" stroke="${K.kah}" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M34 72 Q50 92 66 72 L64 80 Q50 96 36 80Z" fill="${K.tas2}"/>`},
+{ id:'saatkulesi', kat:'yer', ad:'İzmir Saat Kulesi', yer:'İzmir', svg:`
+  <rect x="26" y="86" width="48" height="8" fill="${K.tas2}"/>
+  <rect x="32" y="70" width="36" height="16" fill="#efe3c8"/>
+  <rect x="38" y="40" width="24" height="30" fill="#f3ead6"/>
+  <rect x="42" y="22" width="16" height="18" fill="#efe3c8"/>
+  <circle cx="50" cy="52" r="8" fill="${K.bey}" stroke="${K.lac}" stroke-width="2"/>
+  <path d="M50 47 V52 L54 54" stroke="${K.siy}" stroke-width="1.6" fill="none"/>
+  <path d="M40 22 Q50 4 60 22Z" fill="${K.lac}"/><circle cx="50" cy="6" r="2" fill="${K.alt}"/>
+  <g fill="${K.lac}"><rect x="36" y="74" width="5" height="10" rx="2.5"/><rect x="47.5" y="74" width="5" height="10" rx="2.5"/><rect x="59" y="74" width="5" height="10" rx="2.5"/><rect x="47" y="27" width="6" height="9" rx="3"/></g>`},
+{ id:'cami', kat:'yer', ad:'Sultanahmet Camii', yer:'İstanbul', svg:`
+  <rect x="8" y="80" width="84" height="12" fill="${K.tas}"/>
+  <path d="M26 80 Q50 26 74 80Z" fill="${K.lac}"/>
+  <path d="M14 80 Q26 56 38 80Z M62 80 Q74 56 86 80Z" fill="#3a6fbf"/>
+  <rect x="48.5" y="40" width="3" height="10" fill="${K.alt}"/>
+  <g fill="#efe3c8">${[6,18,79,91].map(x=>`<rect x="${x-2}" y="34" width="5" height="46"/>`).join('')}</g>
+  <g fill="${K.lac}">${[6,18,79,91].map(x=>`<path d="M${x-3} 34 L${x+0.5} 20 L${x+4} 34Z"/>`).join('')}</g>
+  <g fill="${K.kah}" opacity=".6">${[30,40,50,60,70].map(x=>`<rect x="${x-2}" y="83" width="4" height="7" rx="2"/>`).join('')}</g>`},
+// ---------------- HAYVANLAR ----------------
+{ id:'vankedisi', kat:'hayvan', ad:'Van Kedisi', yer:'Van', svg:`
+  <path d="M18 42 L22 10 L42 30Z M82 42 L78 10 L58 30Z" fill="${K.bey}" stroke="#bbb" stroke-width="1.5"/>
+  <path d="M23 18 L26 32 L36 30Z M77 18 L74 32 L64 30Z" fill="#f4b6c2"/>
+  <ellipse cx="50" cy="56" rx="36" ry="32" fill="${K.bey}" stroke="#bbb" stroke-width="1.5"/>
+  <ellipse cx="36" cy="52" rx="7" ry="8" fill="#3f8fe0"/><ellipse cx="64" cy="52" rx="7" ry="8" fill="#e0a92b"/>
+  <ellipse cx="36" cy="53" rx="2.4" ry="6" fill="${K.siy}"/><ellipse cx="64" cy="53" rx="2.4" ry="6" fill="${K.siy}"/>
+  <path d="M46 64 L54 64 L50 69Z" fill="#f08aa0"/>
+  <path d="M50 69 Q46 75 40 72 M50 69 Q54 75 60 72" stroke="${K.gri}" stroke-width="1.6" fill="none"/>
+  <g stroke="${K.gri}" stroke-width="1.2"><line x1="22" y1="64" x2="38" y2="66"/><line x1="22" y1="71" x2="38" y2="69"/><line x1="78" y1="64" x2="62" y2="66"/><line x1="78" y1="71" x2="62" y2="69"/></g>`},
+{ id:'kangal', kat:'hayvan', ad:'Kangal Köpeği', yer:'Sivas', svg:`
+  <path d="M16 30 Q8 54 22 64 L30 36Z M84 30 Q92 54 78 64 L70 36Z" fill="#3b2f2a"/>
+  <path d="M24 34 Q50 14 76 34 L74 70 Q50 88 26 70Z" fill="#dcc08e"/>
+  <path d="M34 60 Q50 54 66 60 L64 80 Q50 92 36 80Z" fill="#3b2f2a"/>
+  <circle cx="39" cy="46" r="4" fill="${K.siy}"/><circle cx="61" cy="46" r="4" fill="${K.siy}"/>
+  <circle cx="40" cy="45" r="1.2" fill="${K.bey}"/><circle cx="62" cy="45" r="1.2" fill="${K.bey}"/>
+  <ellipse cx="50" cy="64" rx="7" ry="5" fill="${K.siy}"/>
+  <path d="M50 69 V76 M44 78 Q50 82 56 78" stroke="#1a1a1a" stroke-width="2" fill="none"/>`},
+{ id:'ankarakecisi', kat:'hayvan', ad:'Ankara Keçisi', yer:'Ankara', svg:`
+  <path d="M38 28 C20 26 14 10 26 8 C34 7 34 16 28 16" stroke="${K.tas2}" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M62 28 C80 26 86 10 74 8 C66 7 66 16 72 16" stroke="${K.tas2}" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M30 34 L18 40 L30 44Z M70 34 L82 40 L70 44Z" fill="#f3efe6" stroke="#ccc"/>
+  <path d="M32 30 Q50 20 68 30 L64 70 Q50 80 36 70Z" fill="#f7f4ec" stroke="#ccc" stroke-width="1.5"/>
+  <g fill="none" stroke="#d6d0c0" stroke-width="2">${[0,1,2,3,4].map(i=>`<path d="M${30+i*9} 66 q-4 8 0 14 q4 6 0 12"/>`).join('')}</g>
+  <path d="M28 60 Q22 80 30 94 M72 60 Q78 80 70 94" stroke="#e5dfd0" stroke-width="5" fill="none"/>
+  <circle cx="42" cy="44" r="3" fill="${K.siy}"/><circle cx="58" cy="44" r="3" fill="${K.siy}"/>
+  <ellipse cx="50" cy="60" rx="5" ry="3" fill="#d9a5a5"/>`},
+{ id:'leylek', kat:'hayvan', ad:'Leylek', yer:'', svg:`
+  <path d="M30 50 Q40 26 62 32 Q78 38 74 54 Q64 66 40 62Z" fill="${K.bey}" stroke="#bbb"/>
+  <path d="M40 60 Q60 66 74 54 L86 66 Q62 72 40 62Z" fill="${K.siy}"/>
+  <path d="M62 34 Q66 18 58 10" stroke="${K.bey}" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <circle cx="57" cy="11" r="6" fill="${K.bey}" stroke="#bbb"/>
+  <path d="M52 10 L28 18 L52 14Z" fill="${K.kir}"/><circle cx="58" cy="9" r="1.4" fill="${K.siy}"/>
+  <path d="M50 62 V94 M56 62 L60 76 L52 80" stroke="${K.kir}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`},
+{ id:'marti', kat:'hayvan', ad:'Martı', yer:'', svg:`
+  <path d="M6 70 Q20 64 34 70 T62 70 T94 70" stroke="${K.tur}" stroke-width="3" fill="none"/>
+  <path d="M6 80 Q20 74 34 80 T62 80 T94 80" stroke="${K.tur}" stroke-width="3" fill="none" opacity=".6"/>
+  <path d="M50 44 Q30 24 8 30 Q30 30 42 50Z" fill="#cfd6dc"/><path d="M8 30 Q14 28 20 28 L16 34Z" fill="${K.siy}"/>
+  <path d="M50 44 Q70 24 92 30 Q70 30 58 50Z" fill="#cfd6dc"/><path d="M92 30 Q86 28 80 28 L84 34Z" fill="${K.siy}"/>
+  <ellipse cx="50" cy="48" rx="12" ry="7" fill="${K.bey}" stroke="#bbb"/>
+  <circle cx="60" cy="44" r="5" fill="${K.bey}" stroke="#bbb"/>
+  <path d="M64 44 L72 46 L64 47Z" fill="${K.alt}"/><circle cx="61" cy="43" r="1.1" fill="${K.siy}"/>`},
+{ id:'caretta', kat:'hayvan', ad:'Caretta Caretta', yer:'Muğla', svg:`
+  <path d="M30 34 Q14 24 10 34 Q20 40 32 42Z M70 34 Q86 24 90 34 Q80 40 68 42Z" fill="#6f8f4e"/>
+  <path d="M32 70 Q18 80 20 88 Q30 84 36 74Z M68 70 Q82 80 80 88 Q70 84 64 74Z" fill="#6f8f4e"/>
+  <ellipse cx="50" cy="16" rx="9" ry="10" fill="#7d9c5a"/>
+  <circle cx="46" cy="14" r="1.6" fill="${K.siy}"/><circle cx="54" cy="14" r="1.6" fill="${K.siy}"/>
+  <ellipse cx="50" cy="54" rx="24" ry="30" fill="#8a5a2b"/>
+  <g fill="#b07a3c" stroke="#5d3a18" stroke-width="1.5">
+   <path d="M50 30 L60 38 L56 50 L44 50 L40 38Z"/><path d="M44 50 L56 50 L60 62 L50 70 L40 62Z"/>
+   <path d="M40 38 L44 50 L40 62 L30 58 L28 44Z"/><path d="M60 38 L56 50 L60 62 L70 58 L72 44Z"/></g>
+  <path d="M46 84 L50 92 L54 84" fill="#6f8f4e"/>`},
+{ id:'tilki', kat:'hayvan', ad:'Tilki', yer:'', svg:`
+  <path d="M14 14 L36 34 L20 46Z M86 14 L64 34 L80 46Z" fill="#e07020"/>
+  <path d="M18 22 L28 34 L22 40Z M82 22 L72 34 L78 40Z" fill="#3a2418"/>
+  <path d="M16 40 Q50 18 84 40 L50 90Z" fill="#e8782a"/>
+  <path d="M24 52 Q38 54 50 72 Q62 54 76 52 L50 90Z" fill="${K.bey}"/>
+  <circle cx="38" cy="50" r="4" fill="${K.siy}"/><circle cx="62" cy="50" r="4" fill="${K.siy}"/>
+  <circle cx="39" cy="49" r="1.2" fill="${K.bey}"/><circle cx="63" cy="49" r="1.2" fill="${K.bey}"/>
+  <ellipse cx="50" cy="86" rx="5" ry="4" fill="${K.siy}"/>`},
+{ id:'sincap', kat:'hayvan', ad:'Kafkas Sincabı', yer:'', svg:`
+  <path d="M58 86 Q96 84 90 46 Q86 16 64 18 Q80 30 74 46 Q66 62 58 86Z" fill="#c0642a"/>
+  <path d="M64 24 Q78 34 72 48" stroke="#e39a5c" stroke-width="3" fill="none"/>
+  <ellipse cx="42" cy="66" rx="18" ry="22" fill="#c8703a"/>
+  <ellipse cx="40" cy="70" rx="9" ry="13" fill="#f0d2b0"/>
+  <circle cx="36" cy="38" r="15" fill="#c8703a"/>
+  <path d="M28 26 L30 14 L36 24Z M40 24 L46 13 L46 26Z" fill="#c8703a"/>
+  <circle cx="31" cy="36" r="3" fill="${K.siy}"/><circle cx="22" cy="42" r="2" fill="#3a2418"/>
+  <ellipse cx="36" cy="62" rx="5" ry="4" fill="#8a5a2b"/>
+  <path d="M34 88 h10 M48 88 h10" stroke="#8a4a22" stroke-width="4" stroke-linecap="round"/>`},
+{ id:'yilkiati', kat:'hayvan', ad:'Yılkı Atı', yer:'Nevşehir', svg:`
+  <path d="M40 92 L44 60 Q30 46 30 30 Q32 14 48 10 L56 4 L58 12 Q72 18 78 34 Q84 46 80 54 Q74 58 68 52 Q62 46 58 48 L64 92Z" fill="#8a5a2b"/>
+  <path d="M48 10 Q36 22 38 44 Q40 58 44 64 L36 60 Q26 40 34 20Z" fill="#3a2418"/>
+  <circle cx="62" cy="28" r="2.6" fill="${K.siy}"/>
+  <circle cx="76" cy="48" r="1.8" fill="#3a2418"/>
+  <path d="M52 22 L60 26 M66 34 L74 40" stroke="#a56f3a" stroke-width="1.5"/>`},
+// ---------------- KİLİM MOTİFLERİ ----------------
+{ id:'elibelinde', kat:'motif', ad:'Elibelinde Motifi', yer:'', svg:`
+  <path d="M50 8 L62 20 L50 32 L38 20Z" fill="${K.kir}"/>
+  <path d="M50 34 L76 46 L70 52 L62 48 L62 58 L76 70 L68 74 L50 62 L32 74 L24 70 L38 58 L38 48 L30 52 L24 46Z" fill="${K.kir}"/>
+  <path d="M50 66 L60 78 L50 92 L40 78Z" fill="${K.kir}"/>
+  <path d="M50 44 L56 50 L50 56 L44 50Z" fill="${K.alt}"/>
+  <path d="M50 16 L54 20 L50 24 L46 20Z M50 72 L54 78 L50 84 L46 78Z" fill="${K.lac}"/>`},
+{ id:'kocboynuzu', kat:'motif', ad:'Koçboynuzu Motifi', yer:'', svg:`
+  <g fill="none" stroke="${K.bor}" stroke-width="8" stroke-linecap="square">
+   <path d="M50 92 V52 Q50 30 30 30 Q16 30 16 44 Q16 54 26 54 Q32 54 32 46"/>
+   <path d="M50 52 Q50 30 70 30 Q84 30 84 44 Q84 54 74 54 Q68 54 68 46"/></g>
+  <path d="M50 10 L60 20 L50 30 L40 20Z" fill="${K.alt}"/>
+  <path d="M36 74 h28" stroke="${K.lac}" stroke-width="6"/>`},
+{ id:'bereket', kat:'motif', ad:'Bereket Motifi', yer:'', svg:`
+  <path d="M50 6 L94 50 L50 94 L6 50Z" fill="${K.lac}"/>
+  <path d="M50 18 L82 50 L50 82 L18 50Z" fill="${K.kre}"/>
+  <path d="M50 28 L72 50 L50 72 L28 50Z" fill="${K.kir}"/>
+  <path d="M50 40 L60 50 L50 60 L40 50Z" fill="${K.alt}"/>
+  <g fill="${K.kir}"><path d="M50 6 l-6 -2 l6 10 l6 -10Z"/><circle cx="6" cy="50" r="4"/><circle cx="94" cy="50" r="4"/><circle cx="50" cy="94" r="4"/></g>`},
+{ id:'selcukyildizi', kat:'motif', ad:'Selçuklu Yıldızı', yer:'', svg:`
+  <rect x="20" y="20" width="60" height="60" fill="${K.lac}"/>
+  <rect x="20" y="20" width="60" height="60" fill="${K.lac}" transform="rotate(45 50 50)"/>
+  <rect x="30" y="30" width="40" height="40" fill="${K.tur}"/>
+  <rect x="30" y="30" width="40" height="40" fill="${K.tur}" transform="rotate(45 50 50)"/>
+  <circle cx="50" cy="50" r="12" fill="${K.alt}"/><circle cx="50" cy="50" r="5" fill="${K.kre}"/>`},
+{ id:'hayatagaci', kat:'motif', ad:'Hayat Ağacı', yer:'', svg:`
+  <rect x="46" y="14" width="8" height="78" fill="${K.kah}"/>
+  <g fill="${K.yes}">
+   <path d="M50 6 L58 16 L42 16Z"/>
+   <path d="M54 26 L78 20 L74 30 L54 34Z M46 26 L22 20 L26 30 L46 34Z"/>
+   <path d="M54 44 L86 38 L82 50 L54 52Z M46 44 L14 38 L18 50 L46 52Z"/>
+   <path d="M54 62 L80 58 L76 68 L54 70Z M46 62 L20 58 L24 68 L46 70Z"/></g>
+  <g fill="${K.kir}"><circle cx="78" cy="24" r="3"/><circle cx="22" cy="24" r="3"/><circle cx="84" cy="44" r="3"/><circle cx="16" cy="44" r="3"/><circle cx="78" cy="63" r="3"/><circle cx="22" cy="63" r="3"/></g>
+  <path d="M30 92 h40" stroke="${K.kah}" stroke-width="5"/>`},
+{ id:'cintemani', kat:'motif', ad:'Çintemani Motifi', yer:'', svg:`
+  <g fill="${K.lac}"><circle cx="34" cy="30" r="11"/><circle cx="58" cy="30" r="11"/><circle cx="46" cy="50" r="11"/></g>
+  <g fill="${K.kre}"><circle cx="34" cy="30" r="4"/><circle cx="58" cy="30" r="4"/><circle cx="46" cy="50" r="4"/></g>
+  <g fill="none" stroke="${K.kir}" stroke-width="6" stroke-linecap="round">
+   <path d="M14 74 Q28 62 42 74 T70 74 T92 68"/><path d="M14 88 Q28 76 42 88 T70 88 T92 82"/></g>`},
+{ id:'kurtagzi', kat:'motif', ad:'Kurtağzı Motifi', yer:'', svg:`
+  <path d="M50 6 L92 50 L50 94 L8 50Z" fill="${K.bor}"/>
+  <path d="M50 20 L78 50 L50 80 L22 50Z" fill="${K.kre}"/>
+  <path d="M26 46 L32 34 L38 46 L44 34 L50 46 L56 34 L62 46 L68 34 L74 46Z" fill="${K.bor}"/>
+  <path d="M26 54 L32 66 L38 54 L44 66 L50 54 L56 66 L62 54 L68 66 L74 54Z" fill="${K.bor}"/>`},
+{ id:'suyolu', kat:'motif', ad:'Su Yolu Motifi', yer:'', svg:`
+  <rect x="8" y="10" width="84" height="80" fill="${K.kre}" stroke="${K.lac}" stroke-width="4"/>
+  <path d="M8 34 L22 22 L36 34 L50 22 L64 34 L78 22 L92 34" stroke="${K.tur}" stroke-width="7" fill="none"/>
+  <path d="M8 56 L22 44 L36 56 L50 44 L64 56 L78 44 L92 56" stroke="${K.lac}" stroke-width="7" fill="none"/>
+  <path d="M8 78 L22 66 L36 78 L50 66 L64 78 L78 66 L92 78" stroke="${K.tur}" stroke-width="7" fill="none"/>`},
+{ id:'muska', kat:'motif', ad:'Muska Motifi', yer:'', svg:`
+  <path d="M50 8 L86 62 H14Z" fill="${K.kir}"/>
+  <path d="M50 24 L72 56 H28Z" fill="${K.kre}"/>
+  <path d="M50 36 L62 52 H38Z" fill="${K.lac}"/>
+  <g stroke="${K.kir}" stroke-width="5"><line x1="26" y1="62" x2="26" y2="84"/><line x1="42" y1="62" x2="42" y2="90"/><line x1="58" y1="62" x2="58" y2="90"/><line x1="74" y1="62" x2="74" y2="84"/></g>
+  <g fill="${K.alt}"><circle cx="26" cy="88" r="4"/><circle cx="42" cy="94" r="3.5"/><circle cx="58" cy="94" r="3.5"/><circle cx="74" cy="88" r="4"/></g>`},
+// ---------------- LEZZETLER ----------------
+{ id:'cay', kat:'lezzet', ad:'Türk Çayı', yer:'Rize', svg:`
+  <ellipse cx="50" cy="88" rx="32" ry="7" fill="${K.kir}"/><ellipse cx="50" cy="86" rx="24" ry="4" fill="#e05b4b"/>
+  <path d="M32 20 H68 Q62 40 58 52 Q66 66 62 84 H38 Q34 66 42 52 Q38 40 32 20Z" fill="#e8f4f8" stroke="#9bb" stroke-width="1.5"/>
+  <path d="M36 32 H64 Q60 44 57 52 Q64 66 60 82 H40 Q36 66 43 52 Q40 44 36 32Z" fill="#b8321a"/>
+  <path d="M40 34 Q42 46 46 52" stroke="#e8745a" stroke-width="2" fill="none"/>
+  <path d="M60 8 L54 86" stroke="${K.gri}" stroke-width="2.5"/>`},
+{ id:'kahve', kat:'lezzet', ad:'Türk Kahvesi', yer:'', svg:`
+  <path d="M40 22 q-6 -8 0 -14 M52 22 q-6 -8 0 -14" stroke="#aaa" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <ellipse cx="50" cy="82" rx="38" ry="9" fill="${K.lac}"/><ellipse cx="50" cy="80" rx="30" ry="5" fill="#3d6fc0"/>
+  <path d="M26 34 H70 L66 76 Q48 82 30 76Z" fill="${K.bey}" stroke="#bbb" stroke-width="1.5"/>
+  <path d="M70 42 Q86 42 84 54 Q82 64 68 62" stroke="${K.bey}" stroke-width="5" fill="none"/>
+  <path d="M70 42 Q86 42 84 54 Q82 64 68 62" stroke="#bbb" stroke-width="1" fill="none"/>
+  <ellipse cx="48" cy="34" rx="22" ry="5" fill="#5a3418"/><ellipse cx="46" cy="33" rx="12" ry="2.5" fill="#a87a50"/>
+  <path d="M30 48 H68 M31 58 H67" stroke="${K.kir}" stroke-width="3"/>
+  <path d="M34 53 l3 -3 l3 3 l-3 3Z M46 53 l3 -3 l3 3 l-3 3Z M58 53 l3 -3 l3 3 l-3 3Z" fill="${K.alt}"/>`},
+{ id:'simit', kat:'lezzet', ad:'Simit', yer:'', svg:`
+  <circle cx="50" cy="50" r="38" fill="none" stroke="#a8541c" stroke-width="20"/>
+  <circle cx="50" cy="50" r="38" fill="none" stroke="#c46a2a" stroke-width="14"/>
+  <path d="M50 12 A38 38 0 0 1 88 50" stroke="#d88a48" stroke-width="5" fill="none" opacity=".7"/>
+  <g fill="#f8e6b8">${Array.from({length:22},(_,i)=>{const a=i/22*Math.PI*2,r=34+(i%3)*4;return `<ellipse cx="${(50+Math.cos(a)*r).toFixed(1)}" cy="${(50+Math.sin(a)*r).toFixed(1)}" rx="2" ry="1.1" transform="rotate(${i*37} ${(50+Math.cos(a)*r).toFixed(1)} ${(50+Math.sin(a)*r).toFixed(1)})"/>`}).join('')}</g>`},
+{ id:'lokum', kat:'lezzet', ad:'Lokum', yer:'', svg:`
+  <ellipse cx="50" cy="84" rx="42" ry="8" fill="#e6d3b0"/>
+  <path d="M14 56 L34 46 L50 54 L30 64Z" fill="#ffd9e2"/><path d="M14 56 L30 64 V80 L14 72Z" fill="#f29bb2"/><path d="M30 64 L50 54 V70 L30 80Z" fill="#f7b3c6"/>
+  <path d="M50 56 L70 46 L86 54 L66 64Z" fill="#fff4cc"/><path d="M50 56 L66 64 V80 L50 72Z" fill="#f0d77a"/><path d="M66 64 L86 54 V70 L66 80Z" fill="#f7e49c"/>
+  <path d="M32 34 L52 24 L68 32 L48 42Z" fill="#ffd9e2"/><path d="M32 34 L48 42 V56 L32 48Z" fill="#f29bb2"/><path d="M48 42 L68 32 V46 L48 56Z" fill="#f7b3c6"/>
+  <g fill="${K.bey}">${[[20,58],[40,50],[56,50],[74,52],[44,30],[56,28],[26,70],[70,70]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="1.5"/>`).join('')}</g>`},
+{ id:'baklava', kat:'lezzet', ad:'Baklava', yer:'Gaziantep', svg:`
+  <ellipse cx="50" cy="80" rx="44" ry="10" fill="#d8d8d8"/>
+  ${[[30,52],[70,52],[50,40]].map(([x,y])=>`
+   <path d="M${x} ${y-18} L${x+18} ${y} L${x} ${y+18} L${x-18} ${y}Z" fill="#d9a441"/>
+   <path d="M${x-18} ${y} L${x} ${y+18} L${x+18} ${y} L${x+18} ${y+7} L${x} ${y+25} L${x-18} ${y+7}Z" fill="#b8791c"/>
+   <path d="M${x-18} ${y+3} L${x} ${y+21} L${x+18} ${y+3}" stroke="#f2d48a" stroke-width="1.2" fill="none"/>
+   <path d="M${x} ${y-8} L${x+8} ${y} L${x} ${y+8} L${x-8} ${y}Z" fill="#7cb342"/>`).join('')}`},
+{ id:'dondurma', kat:'lezzet', ad:'Maraş Dondurması', yer:'Kahramanmaraş', svg:`
+  <path d="M30 44 L50 94 L70 44Z" fill="#d9a05a"/>
+  <g stroke="#b07a3c" stroke-width="1.5"><path d="M36 50 L58 76 M44 46 L64 64 M64 50 L42 76 M56 46 L36 64"/></g>
+  <circle cx="50" cy="34" r="20" fill="#fdf8ec" stroke="#e8dcc0" stroke-width="1.5"/>
+  <path d="M50 14 Q60 4 72 6 Q66 12 64 18" fill="#fdf8ec" stroke="#e8dcc0" stroke-width="1.5"/>
+  <circle cx="44" cy="30" r="2.5" fill="#9ccc65"/><circle cx="56" cy="38" r="2.5" fill="#9ccc65"/><circle cx="50" cy="24" r="2" fill="#9ccc65"/>`},
+// ---------------- SEMBOLLER ----------------
+{ id:'nazar', kat:'sembol', ad:'Nazar Boncuğu', yer:'', svg:`
+  <circle cx="50" cy="50" r="42" fill="#1a3f9c"/>
+  <circle cx="50" cy="50" r="28" fill="${K.bey}"/>
+  <circle cx="50" cy="50" r="19" fill="#5fb3f0"/>
+  <circle cx="50" cy="50" r="9" fill="#111"/>
+  <ellipse cx="36" cy="26" rx="8" ry="4" fill="${K.bey}" opacity=".45" transform="rotate(-30 36 26)"/>`},
+{ id:'lale', kat:'sembol', ad:'Lale', yer:'', svg:`
+  <path d="M50 54 V94" stroke="${K.yes}" stroke-width="5"/>
+  <path d="M50 92 Q24 80 22 56 Q40 64 50 84Z" fill="#3a9a5f"/>
+  <path d="M50 88 Q76 76 80 54 Q62 62 50 80Z" fill="${K.yes}"/>
+  <path d="M30 18 Q34 44 50 56 Q66 44 70 18 Q60 28 56 20 Q50 30 44 20 Q40 28 30 18Z" fill="${K.kir}"/>
+  <path d="M44 20 Q50 8 56 20 Q50 34 44 20Z" fill="#e2574c"/>
+  <path d="M50 30 V52" stroke="#8e1b1b" stroke-width="1.5"/>`},
+{ id:'cini', kat:'sembol', ad:'Çini Tabak', yer:'Kütahya', svg:`
+  <circle cx="50" cy="50" r="44" fill="${K.bey}" stroke="${K.lac}" stroke-width="4"/>
+  <circle cx="50" cy="50" r="36" fill="none" stroke="${K.tur}" stroke-width="2"/>
+  <g fill="${K.lac}">${[0,1,2,3,4,5,6,7].map(i=>`<ellipse cx="50" cy="22" rx="5" ry="10" transform="rotate(${i*45} 50 50)"/>`).join('')}</g>
+  <g fill="${K.kir}">${[0,1,2,3,4,5,6,7].map(i=>`<circle cx="50" cy="10" r="3" transform="rotate(${i*45+22.5} 50 50)"/>`).join('')}</g>
+  <circle cx="50" cy="50" r="12" fill="${K.kir}"/><circle cx="50" cy="50" r="5" fill="${K.alt}"/>`},
+];
+
+const KAT_RENK = { yer:'#1f4e9c', hayvan:'#2e8b57', motif:'#c0392b', lezzet:'#d4a017', sembol:'#7b3fa0' };
+const KAT_AD = { yer:'Tarihi Yer', hayvan:'Hayvan', motif:'Kilim Motifi', lezzet:'Lezzet', sembol:'Sembol' };
+
+// ÜÇ BAYKUŞ MAHJONG — oyun motoru (bölüm üretici, çözülebilir dağıtım, kurallar)
+// Koordinatlar yarım-taş birimindedir: bir taş [x,x+2) x [y,y+2) alanını kaplar.
+
+const SEHIRLER = [
+ { ad:'İstanbul', renk:['#1f4e9c','#159a9c'], one:['galata','kizkulesi','cami','marti','simit','cay'],
+   bilgi:['İstanbul hem Avrupa hem Asya kıtasında yer alan bir şehirdir.','Galata Kulesi, İstanbul\'un en eski kulelerinden biridir; tepesinden bütün şehir görünür.','Kız Kulesi, Boğaz\'da küçük bir adacığın üstünde durur.'] },
+ { ad:'Kapadokya', renk:['#b5651d','#e2a45c'], one:['peribacasi','yilkiati','cini'],
+   bilgi:['Peri bacaları, volkan küllerinden oluşan kayaların rüzgâr ve yağmurla aşınmasıyla oluştu.','Kapadokya\'da sabahları gökyüzü sıcak hava balonlarıyla dolar.','Kapadokya\'nın yabani atlarına yılkı atı denir.'] },
+ { ad:'Antalya', renk:['#0e7c86','#4fc3c9'], one:['caretta','marti','dondurma'],
+   bilgi:['Caretta caretta kaplumbağaları Antalya kumsallarına yumurtalarını bırakır.','Antalya, Türkiye\'nin en çok güneş alan şehirlerinden biridir.'] },
+ { ad:'Ankara', renk:['#7a1f2b','#c0392b'], one:['anitkabir','ankarakecisi','lale'],
+   bilgi:['Ankara, Türkiye Cumhuriyeti\'nin başkentidir.','Ankara keçisinin yumuşacık yününe tiftik denir.','Anıtkabir, Atatürk\'ün anıt mezarıdır.'] },
+ { ad:'İzmir', renk:['#1565c0','#64b5f6'], one:['saatkulesi','efes','marti'],
+   bilgi:['İzmir Saat Kulesi 1901 yılında Konak Meydanı\'na yapıldı.','Efes Antik Kenti\'ndeki Celsus Kütüphanesi binlerce yıllıktır.'] },
+ { ad:'Denizli', renk:['#26a69a','#b2dfdb'], one:['pamukkale','efes'],
+   bilgi:['Pamukkale\'nin bembeyaz basamakları kireçli sıcak suların akmasıyla oluştu.','Denizli horozu uzun ötüşüyle ünlüdür.'] },
+ { ad:'Konya', renk:['#2e7d32','#81c784'], one:['selcukyildizi','hayatagaci','cami'],
+   bilgi:['Konya, Selçuklu Devleti\'nin başkentlerinden biriydi.','Mevlana Müzesi\'nin yeşil kubbesi Konya\'dadır.'] },
+ { ad:'Bursa', renk:['#33691e','#9ccc65'], one:['cami','cini','sincap'],
+   bilgi:['Bursa, Osmanlı Devleti\'nin ilk başkentlerinden biridir.','Uludağ, kış sporlarıyla bilinen bir dağdır ve Bursa\'dadır.'] },
+ { ad:'Trabzon', renk:['#1b5e20','#4caf50'], one:['sincap','tilki','marti'],
+   bilgi:['Sümela Manastırı, Trabzon\'da sarp bir kayalığın yamacına kurulmuştur.','Uzungöl, dağların arasında masal gibi bir göldür.'] },
+ { ad:'Rize', renk:['#2e7d32','#a5d6a7'], one:['cay','sincap','suyolu'],
+   bilgi:['Türkiye\'de en çok çay Rize\'de yetişir.','Rize\'nin yeşil yamaçları çay bahçeleriyle kaplıdır.'] },
+ { ad:'Mardin', renk:['#a1662f','#e0b878'], one:['muska','elibelinde','cami'],
+   bilgi:['Mardin\'in taş evleri bal rengi kesme taştan yapılır.','Mardin\'den bakınca Mezopotamya ovası uzanır.'] },
+ { ad:'Şanlıurfa', renk:['#8d4a1f','#d48a4a'], one:['kocboynuzu','bereket','muska'],
+   bilgi:['Göbeklitepe, dünyada bilinen en eski tapınak alanlarından biridir.','Balıklıgöl\'deki balıklar Şanlıurfa\'nın simgesidir.'] },
+ { ad:'Gaziantep', renk:['#6d8b1f','#b5cc5a'], one:['baklava','kahve','bereket'],
+   bilgi:['Gaziantep, baklavası ve Antep fıstığıyla ünlüdür.','Zeugma Mozaik Müzesi\'ndeki Çingene Kızı mozaiği çok ünlüdür.'] },
+ { ad:'Adıyaman', renk:['#795548','#bcaaa4'], one:['nemrut','kurtagzi'],
+   bilgi:['Nemrut Dağı\'ndaki dev taş başlar 2000 yıldan uzun süredir oradadır.','Nemrut Dağı\'nda gün doğumunu izlemek için insanlar gece yola çıkar.'] },
+ { ad:'Van', renk:['#0d47a1','#42a5f5'], one:['vankedisi','kurtagzi','nazar'],
+   bilgi:['Van kedilerinin gözleri çoğu zaman farklı renktedir: biri mavi, biri kehribar.','Van Gölü, Türkiye\'nin en büyük gölüdür.'] },
+ { ad:'Kahramanmaraş', renk:['#ad1457','#f48fb1'], one:['dondurma','lale'],
+   bilgi:['Maraş dondurması salep ve keçi sütüyle yapılır, bu yüzden uzayıp esner.','Dondurmacılar dondurmayı uzun bir çubukla döverek hazırlar.'] },
+ { ad:'Sivas', renk:['#5d4037','#a1887f'], one:['kangal','kocboynuzu','elibelinde'],
+   bilgi:['Kangal köpekleri adını Sivas\'ın Kangal ilçesinden alır.','Sivas\'taki Divriği Ulu Camii UNESCO Dünya Mirası listesindedir.'] },
+ { ad:'Edirne', renk:['#c62828','#ef9a9a'], one:['cami','lale','cini'],
+   bilgi:['Edirne\'deki Selimiye Camii\'ni Mimar Sinan yaptı.','Kırkpınar yağlı güreşleri her yıl Edirne\'de yapılır.'] },
+ { ad:'Çanakkale', renk:['#283593','#7986cb'], one:['marti','yilkiati','nazar'],
+   bilgi:['Truva Antik Kenti Çanakkale\'dedir; şehirde kocaman bir tahta at vardır.','Çanakkale Boğazı, Marmara Denizi ile Ege Denizi\'ni birleştirir.'] },
+ { ad:'Muğla', renk:['#00838f','#80deea'], one:['caretta','marti','nazar'],
+   bilgi:['Dalyan\'daki İztuzu Plajı, caretta kaplumbağalarının yuva yaptığı yerlerdendir.','Muğla\'nın koyları masmavi denizi ve beyaz evleriyle bilinir.'] },
+];
+const BOLUM_SAYISI = 400, SEHIR_BASINA = 20;
+
+function rngOf(seed){ let s = (seed>>>0) || 1; return ()=>{ s ^= s<<13; s>>>=0; s ^= s>>17; s ^= s<<5; s>>>=0; return s/4294967296; }; }
+function shuffle(a, r){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+// --------- kural: serbest taş ---------
+function isFree(t, list){
+  let left=false, right=false;
+  for(const o of list){
+    if(o===t || o.removed) continue;
+    if(o.z===t.z+1 && Math.abs(o.x-t.x)<2 && Math.abs(o.y-t.y)<2) return false;
+    if(o.z===t.z && Math.abs(o.y-t.y)<2){ if(o.x===t.x-2) left=true; else if(o.x===t.x+2) right=true; }
+    if(left&&right) return false;
+  }
+  return !(left&&right);
+}
+
+// --------- şekiller ---------
+const SEKILLER = {
+  dikdortgen:()=>true,
+  karo:(u,v,hx,hy)=> Math.abs(u)/(hx+.5)+Math.abs(v)/(hy+.5) <= 1.02,
+  arti:(u,v,hx,hy)=> Math.abs(u)<=Math.max(.5,hx*.38) || Math.abs(v)<=Math.max(.5,hy*.34),
+  kumsaati:(u,v,hx,hy)=> Math.abs(u) <= .5 + hx*Math.abs(v)/Math.max(hy,1),
+  agac:(u,v,hx,hy)=> Math.abs(u) <= .5 + hx*((v+hy)/(2*hy||1)),
+  ters:(u,v,hx,hy)=> Math.abs(u) <= .5 + hx*((hy-v)/(2*hy||1)),
+  daire:(u,v,hx,hy)=> (u*u)/((hx+.6)**2)+(v*v)/((hy+.6)**2) <= 1.0,
+  kalp:(u,v,hx,hy)=>{ const x=u/(hx+.6)*1.25, y=-v/(hy+.6)*1.3+.25; return Math.pow(x*x+y*y-1,3)-x*x*y*y*y <= 0; },
+  carpi:(u,v,hx,hy)=> Math.abs(Math.abs(u)/(hx||1)-Math.abs(v)/(hy||1)) <= .34 || (Math.abs(u)<1&&Math.abs(v)<1),
+  cerceve:(u,v,hx,hy)=> Math.abs(u)>=hx-1.01 || Math.abs(v)>=hy-1.01 || (Math.abs(u)<=.5&&Math.abs(v)<=.5),
+  sutun:(u,v,hx,hy,c,r)=> (Math.round(Math.abs(u)*2)%4===0) || Math.abs(v)>=hy-.01,
+  merdiven:(u,v,hx,hy,c,r,C,R)=> Math.abs(u) <= hx - (Math.floor((r)/2)%2)*1,
+};
+const SEKIL_ADLARI = Object.keys(SEKILLER);
+
+function maskOf(sekil, C, R, r0){
+  const hx=(C-1)/2, hy=(R-1)/2, cells=[];
+  if(sekil==='rastgele'){
+    const half=Math.ceil(C/2), g=[];
+    for(let r=0;r<R;r++){ g[r]=[]; for(let c=0;c<half;c++) g[r][c]= r0()<.78; }
+    for(let r=0;r<R;r++) g[r][half-1]=true; // orta sütun dolu (bağlantı)
+    for(let r=0;r<R;r++) for(let c=0;c<C;c++){ const cc = c<half? c : C-1-c; if(g[r][cc]) cells.push([c,r]); }
+    return cells;
+  }
+  const f=SEKILLER[sekil];
+  for(let r=0;r<R;r++) for(let c=0;c<C;c++){ if(f(c-hx, r-hy, hx, hy, c, r, C, R)) cells.push([c,r]); }
+  return cells;
+}
+
+// katmanları üret: 0. kat hücreler, üst katlar aşındırma veya yarım kaydırma
+function stackOf(cells, maxKat, stil){
+  let layer = cells.map(([c,r])=>({x:c*2,y:r*2,z:0}));
+  const all=[...layer];
+  for(let z=1; z<maxKat; z++){
+    const has=new Set(layer.map(p=>p.x+','+p.y)), H=(x,y)=>has.has(x+','+y);
+    let next=[];
+    const st = (stil==='karisik') ? (z%2? 'kaydir':'asindir') : stil;
+    if(st==='kaydir') for(const p of layer){ if(H(p.x+2,p.y)&&H(p.x,p.y+2)&&H(p.x+2,p.y+2)) next.push({x:p.x+1,y:p.y+1,z}); }
+    if(st==='asindir' || next.length===0){ next=[]; for(const p of layer){ if(H(p.x-2,p.y)&&H(p.x+2,p.y)&&H(p.x,p.y-2)&&H(p.x,p.y+2)) next.push({x:p.x,y:p.y,z}); } }
+    if(next.length===0){ // sütun gibi: yatay komşusu olanları üst üste koy
+      for(const p of layer){ if(H(p.x,p.y-2)&&H(p.x,p.y+2)) next.push({x:p.x,y:p.y,z}); }
+    }
+    if(next.length===0) break;
+    all.push(...next); layer=next;
+  }
+  return all;
+}
+
+function tasSayisi(n){ // n: 1..400
+  const c=Math.floor((n-1)/SEHIR_BASINA), i=(n-1)%SEHIR_BASINA;
+  let t = 20 + c*5.4 + i*1.25;
+  if(n===1) t=16;
+  return Math.min(144, Math.max(16, Math.round(t/2)*2));
+}
+function katSayisi(n){ const c=Math.floor((n-1)/SEHIR_BASINA); return c<2?2 : c<6?3 : c<12?4 : 5; }
+
+function layoutFor(n, r){
+  const target=tasSayisi(n), maxKat=katSayisi(n);
+  for(let deneme=0; deneme<40; deneme++){
+    const sekil = n<=3 ? 'dikdortgen' : (r()<.12 ? 'rastgele' : SEKIL_ADLARI[Math.floor(r()*SEKIL_ADLARI.length)]);
+    const stil = ['asindir','kaydir','karisik'][Math.floor(r()*3)];
+    let best=null;
+    for(let C=3; C<=8; C++) for(let R=3; R<=9; R++){
+      if(R < C-2) continue; // telefon dikey ekranına uygun
+      const seedR = rngOf(n*7919+C*31+R*17+deneme);
+      const cells = maskOf(sekil,C,R,seedR); if(cells.length<4) continue;
+      const pos = stackOf(cells, maxKat, stil);
+      if(pos.length < target) continue;
+      const fark = pos.length-target + Math.abs(R/C-1.25)*3;
+      if(!best || fark<best.fark) best={pos,fark,sekil,stil,C,R};
+    }
+    if(!best) continue;
+    // fazlayı en üst kattan simetrik olarak kırp
+    let pos=best.pos;
+    const minX=Math.min(...pos.map(p=>p.x)), maxX=Math.max(...pos.map(p=>p.x)), mid=minX+maxX;
+    while(pos.length>target){
+      const topZ=Math.max(...pos.map(p=>p.z));
+      const tops=pos.filter(p=>p.z===topZ);
+      // merkeze en yakın olanlardan başla, piramit görüntüsü kalsın: dıştan sil
+      tops.sort((a,b)=> (Math.abs(b.x*2-mid)+Math.abs(b.y-9)*0.5) - (Math.abs(a.x*2-mid)+Math.abs(a.y-9)*0.5) || (b.y-a.y));
+      const p=tops[0], ayna=tops.find(q=>q!==p && q.y===p.y && q.x===mid-p.x);
+      if(ayna && pos.length-2>=target){ pos=pos.filter(q=>q!==p&&q!==ayna); }
+      else pos=pos.filter(q=>q!==p);
+    }
+    if(pos.length%2) pos=pos.slice(0,-1);
+    return { pos, sekil:best.sekil };
+  }
+  // yedek: düz dikdörtgen
+  const pos=[]; for(let y=0;y<4;y++) for(let x=0;x<4;x++) pos.push({x:x*2,y:y*2,z:0});
+  return { pos, sekil:'dikdortgen' };
+}
+
+// çözülebilir dağıtım: tam diziden serbest çiftleri sökerek tür ata
+function dealTypes(positions, pairTypes, r){
+  for(let deneme=0; deneme<400; deneme++){
+    const list = positions.map(p=>({x:p.x,y:p.y,z:p.z,removed:false,type:null}));
+    const cozum=[]; let ok=true, k=0;
+    for(let adim=0; adim<list.length/2; adim++){
+      const free=list.filter(t=>!t.removed && isFree(t,list));
+      if(free.length<2){ ok=false; break; }
+      // üst katları önce sökmeye hafif eğilim: kilitlenmeyi azaltır
+      free.sort((a,b)=> (b.z-a.z) + (r()-.5)*2.2);
+      const a=free[0], b=free[1+Math.floor(r()*Math.min(free.length-1, 3))];
+      a.type=b.type=pairTypes[k++]; a.removed=b.removed=true;
+      cozum.push([list.indexOf(a), list.indexOf(b)]);
+    }
+    if(ok){ list.forEach(t=>t.removed=false); return { list, cozum }; }
+  }
+  return null;
+}
+
+function tiplerFor(n, ciftSayisi, r){
+  const sehir=SEHIRLER[Math.floor((n-1)/SEHIR_BASINA)];
+  const ids=TILES.map(t=>t.id);
+  const one=sehir.one.filter(id=>ids.includes(id));
+  const diger=shuffle(ids.filter(id=>!one.includes(id)), r);
+  const k=Math.min(36, Math.max(3, Math.ceil(ciftSayisi/2)));
+  const secilen=[...one, ...diger].slice(0,k);
+  const pt=[]; for(let i=0;i<ciftSayisi;i++) pt.push(secilen[i%k]);
+  return shuffle(pt, r);
+}
+
+function bolumOlustur(n){
+  const r=rngOf(n*2654435761 ^ 0x5bd1e995);
+  for(let deneme=0; deneme<20; deneme++){
+    const { pos, sekil } = layoutFor(n, r);
+    const pt = tiplerFor(n, pos.length/2, r);
+    const d = dealTypes(pos, pt, r);
+    if(d) return { n, sekil, tiles:d.list.map((t,i)=>({...t,id:i})), cozum:d.cozum };
+  }
+  throw new Error('Bölüm üretilemedi: '+n);
+}
+
+// kalan taşları çözülebilir şekilde karıştır
+function karistir(list, r){
+  const kalan=list.filter(t=>!t.removed);
+  const sayac={}; kalan.forEach(t=>sayac[t.type]=(sayac[t.type]||0)+1);
+  const pt=[]; for(const [ty,c] of Object.entries(sayac)) for(let i=0;i<c/2;i++) pt.push(ty);
+  shuffle(pt, r);
+  const d=dealTypes(kalan, pt, r);
+  if(!d) return false;
+  d.list.forEach((t,i)=>{ kalan[i].type=t.type; });
+  return true;
+}
+
+function serbestCift(list){
+  const free=list.filter(t=>!t.removed && isFree(t,list)), g={};
+  for(const t of free){ if(g[t.type]) return [g[t.type], t]; g[t.type]=t; }
+  return null;
+}
+
+if(typeof module!=='undefined') module.exports={ SEHIRLER, BOLUM_SAYISI, SEHIR_BASINA, bolumOlustur, isFree, karistir, serbestCift, tasSayisi, rngOf };
+
+// ÜÇ BAYKUŞ MAHJONG — arayüz
+const $=s=>document.querySelector(s);
+const KAYIT_ANAHTAR='ucbaykus_mahjong_v1';
+let kayit={ yildiz:{}, sure:{}, ses:true, son:1, ogretici:false };
+try{ const k=JSON.parse(localStorage.getItem(KAYIT_ANAHTAR)||'null'); if(k) kayit=Object.assign(kayit,k); }catch(e){}
+function kaydet(){ try{ localStorage.setItem(KAYIT_ANAHTAR, JSON.stringify(kayit)); }catch(e){} }
+
+// ---------- baykuş çizimi ----------
+function baykus(govde, karin, sus, boy){
+  const s = sus==='gozluk' ? `<circle cx="38" cy="44" r="11" fill="none" stroke="#3a2418" stroke-width="3"/><circle cx="62" cy="44" r="11" fill="none" stroke="#3a2418" stroke-width="3"/><path d="M49 44h2" stroke="#3a2418" stroke-width="3"/>`
+        : sus==='fiyonk' ? `<path d="M50 20 L36 12 L36 28Z M50 20 L64 12 L64 28Z" fill="#e8467c"/><circle cx="50" cy="20" r="4" fill="#c2185b"/>`
+        : `<path d="M50 14 q4 -10 10 -6 q-6 2 -6 8" fill="#7cb342"/>`;
+  return `<svg viewBox="0 0 100 110" width="${boy}" height="${boy*1.1}">
+   <path d="M22 30 L28 8 L42 24Z M78 30 L72 8 L58 24Z" fill="${govde}"/>
+   <ellipse cx="50" cy="62" rx="34" ry="42" fill="${govde}"/>
+   <ellipse cx="50" cy="74" rx="22" ry="26" fill="${karin}"/>
+   <path d="M40 66 q4 4 8 0 M52 66 q4 4 8 0 M40 78 q4 4 8 0 M52 78 q4 4 8 0 M46 90 q4 4 8 0" stroke="${govde}" stroke-width="2" fill="none" opacity=".6"/>
+   <circle cx="38" cy="44" r="12" fill="#fff"/><circle cx="62" cy="44" r="12" fill="#fff"/>
+   <circle cx="39" cy="45" r="6" fill="#2a1a0e"/><circle cx="61" cy="45" r="6" fill="#2a1a0e"/>
+   <circle cx="41" cy="43" r="2" fill="#fff"/><circle cx="63" cy="43" r="2" fill="#fff"/>
+   <path d="M46 54 L54 54 L50 62Z" fill="#f2a01c"/>
+   <path d="M16 60 Q8 80 22 92 Q22 74 28 64Z M84 60 Q92 80 78 92 Q78 74 72 64Z" fill="${govde}" opacity=".85"/>
+   <path d="M38 102 l-4 6 M42 102 l0 7 M58 102 l0 7 M62 102 l4 6" stroke="#f2a01c" stroke-width="3" stroke-linecap="round"/>
+   ${s}</svg>`;
+}
+const baykusSvg=(ad,boy)=>({Bilge:baykus('#8a5a2b','#e8cfa4','gozluk',boy),Fıstık:baykus('#d9773a','#f6d2a8','fiyonk',boy),Minik:baykus('#b9a24a','#f3e7b0','yaprak',boy)})[ad];
+
+// ---------- ses (WebAudio ile üretilir, dosya gerekmez) ----------
+let AC=null;
+function ton(f, sure, tip='sine', ses=.18, gecikme=0){
+  if(!kayit.ses) return;
+  try{ AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(), g=AC.createGain(), t=AC.currentTime+gecikme;
+    o.type=tip; o.frequency.value=f; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(ses,t+.01); g.gain.exponentialRampToValueAtTime(.001,t+sure);
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+sure+.05);
+  }catch(e){}
+}
+const SES={ sec:()=>ton(880,.08,'triangle',.12), eslesme:()=>{ton(523,.18,'triangle');ton(784,.25,'triangle',.18,.08);},
+  hata:()=>ton(180,.18,'square',.07), kazan:()=>[523,587,659,784,880,1047].forEach((f,i)=>ton(f,.3,'triangle',.16,i*.11)) };
+
+// ---------- svg sprite ----------
+function spriteKur(){
+  const s=document.createElementNS('http://www.w3.org/2000/svg','svg'); s.setAttribute('style','position:absolute;width:0;height:0');
+  s.innerHTML=TILES.map(t=>`<symbol id="t-${t.id}" viewBox="0 0 100 100">${t.svg}</symbol>`).join('');
+  document.body.prepend(s);
+}
+const TIP={}; TILES.forEach(t=>TIP[t.id]=t);
+
+// ---------- ekran yönetimi ----------
+function ekran(id){ document.querySelectorAll('.ekran').forEach(e=>e.classList.toggle('aktif', e.id===id)); }
+function perde(html){ $('#perde').innerHTML=`<div class="kutu">${html}</div>`; $('#perde').classList.add('aktif'); }
+function perdeKapat(){ $('#perde').classList.remove('aktif'); }
+let tostZ; function tost(m){ const t=$('#tost'); t.textContent=m; t.classList.add('goster'); clearTimeout(tostZ); tostZ=setTimeout(()=>t.classList.remove('goster'),1400); }
+
+const sehirOf=n=>Math.floor((n-1)/SEHIR_BASINA);
+const acikMi=n=> n===1 || !!kayit.yildiz[n-1] || !!kayit.yildiz[n];
+const sehirYildiz=c=>{ let t=0; for(let i=1;i<=SEHIR_BASINA;i++) t+=kayit.yildiz[c*SEHIR_BASINA+i]||0; return t; };
+function enYuksekAcik(){ let n=1; while(n<BOLUM_SAYISI && kayit.yildiz[n]) n++; return n; }
+
+// ---------- giriş ----------
+function girisGoster(){
+  const n=enYuksekAcik();
+  $('#oynaBtn').textContent = n===1 && !kayit.yildiz[1] ? '▶ Oyna' : `▶ Devam Et (Bölüm ${n})`;
+  $('#sesBtn').textContent = kayit.ses ? '🔊' : '🔇';
+  ekran('giris');
+}
+
+// ---------- şehir haritası ----------
+function haritaGoster(){
+  $('#sehirListe').innerHTML = SEHIRLER.map((s,c)=>{
+    const ilk=c*SEHIR_BASINA+1, acik=acikMi(ilk);
+    return `<button class="sehir ${acik?'':'kilitli'}" style="background:linear-gradient(135deg,${s.renk[0]},${s.renk[1]})" data-c="${c}">
+      ${acik?'':'<span class="kilit">🔒</span>'}<b>${c+1}. ${s.ad}</b><small>Bölüm ${ilk}–${ilk+SEHIR_BASINA-1}<br>⭐ ${sehirYildiz(c)} / ${SEHIR_BASINA*3}</small></button>`;}).join('');
+  $('#sehirListe').querySelectorAll('.sehir').forEach(b=>b.onclick=()=>{
+    const c=+b.dataset.c; if(!acikMi(c*SEHIR_BASINA+1)){ tost('Önce önceki şehri bitir!'); SES.hata(); return; } seviyelerGoster(c); });
+  ekran('harita');
+}
+function seviyelerGoster(c){
+  const s=SEHIRLER[c]; $('#sevBaslik').textContent=s.ad;
+  $('#seviyeler').closest('.ekran').style.background=`linear-gradient(160deg,${s.renk[0]},${s.renk[1]})`;
+  let h=''; for(let i=1;i<=SEHIR_BASINA;i++){ const n=c*SEHIR_BASINA+i, y=kayit.yildiz[n]||0, a=acikMi(n);
+    h+=`<button class="sev ${a?'':'kilitli'}" data-n="${n}">${a?n:'🔒'}<span class="y">${a?'★'.repeat(y)+'<span style="opacity:.3">'+'★'.repeat(3-y)+'</span>':''}</span></button>`; }
+  $('#seviyeler').innerHTML=h;
+  $('#seviyeler').querySelectorAll('.sev').forEach(b=>b.onclick=()=>{ const n=+b.dataset.n; if(!acikMi(n)){SES.hata();return;} oyunBaslat(n); });
+  ekran('seviye');
+}
+
+// ---------- oyun ----------
+let O=null; // oyun durumu
+function oyunBaslat(n){
+  const b=bolumOlustur(n), c=sehirOf(n), s=SEHIRLER[c];
+  O={ n, c, tiles:b.tiles, secili:null, gecmis:[], ipucu:3, karistirma:3, yardim:0, baslangic:Date.now(), sure:0, bitti:false, r:rngOf(Date.now()) };
+  kayit.son=n; kaydet();
+  $('#oyun').style.background=`radial-gradient(circle at 50% 35%,${s.renk[1]},${s.renk[0]})`;
+  $('#oyunSehir').textContent=s.ad; $('#oyunNo').textContent=`Bölüm ${n} / ${BOLUM_SAYISI}`;
+  ekran('oyun'); ciz(); sayacGuncelle(); butonGuncelle();
+  clearInterval(oyunBaslat.t); oyunBaslat.t=setInterval(()=>{ if(O&&!O.bitti&&!$('#perde').classList.contains('aktif')) { O.sure++; sayacGuncelle(); } },1000);
+  if(n===1 && !kayit.ogretici){ ogreticiGoster(); }
+  else if((n-1)%SEHIR_BASINA===0){ sehirTanit(c); }
+}
+function ogreticiGoster(){
+  perde(`<h2>Hoş geldin!</h2><div class="konusma">${baykusSvg('Bilge',70)}<div class="balon">
+   Ben <b>Bilge</b>! Aynı resimli <b>iki taşa</b> dokun, ikisi birden kaybolsun.<br><br>
+   Ama dikkat: Bir taşı alabilmek için <b>üstünde taş olmamalı</b> ve <b>sağı ya da solu boş</b> olmalı. Koyu görünen taşlar henüz alınamaz.</div></div>
+   <div class="dugmeler"><button class="btn" id="tamam">Başlayalım!</button></div>`);
+  $('#tamam').onclick=()=>{ kayit.ogretici=true; kaydet(); perdeKapat(); };
+}
+function sehirTanit(c){
+  const s=SEHIRLER[c], ad=['Bilge','Fıstık','Minik'][c%3];
+  perde(`<h2>${s.ad}</h2><div class="konusma">${baykusSvg(ad,70)}<div class="balon"><b>${ad}:</b> ${s.ad}'a hoş geldin! ${s.bilgi[0]}</div></div>
+   <div class="dugmeler"><button class="btn" id="tamam">Hadi oynayalım!</button></div>`);
+  $('#tamam').onclick=perdeKapat;
+}
+
+function olcu(){
+  const alan=$('#tahta'), W=alan.clientWidth, H=alan.clientHeight, L=O.tiles;
+  const minX=Math.min(...L.map(t=>t.x)), maxX=Math.max(...L.map(t=>t.x)), minY=Math.min(...L.map(t=>t.y)), maxY=Math.max(...L.map(t=>t.y)), maxZ=Math.max(...L.map(t=>t.z));
+  const kolon=(maxX-minX)/2+1, satir=(maxY-minY)/2+1, ORAN=1.28, DER=.09;
+  const pad=10;
+  const tw=Math.min((W-2*pad)/(kolon+maxZ*DER+.12), (H-2*pad)/((satir*ORAN)+maxZ*DER+.12), 96);
+  const th=tw*ORAN, d=tw*DER;
+  const genis=kolon*tw+maxZ*d, yuksek=satir*th+maxZ*d;
+  return { tw, th, d, minX, minY, maxZ, ox:(W-genis)/2+maxZ*d, oy:(H-yuksek)/2+maxZ*d };
+}
+function ciz(){
+  const m=olcu(), alan=$('#tasAlani'); alan.innerHTML='';
+  alan.style.setProperty('--k1',(m.tw*.035).toFixed(1)+'px'); alan.style.setProperty('--k2',(m.tw*.075).toFixed(1)+'px'); alan.style.setProperty('--k3',(m.tw*.11).toFixed(1)+'px');
+  for(const t of O.tiles){
+    if(t.removed) continue;
+    const e=document.createElement('div'); e.className='tas'; t.el=e;
+    e.style.cssText+=`left:${m.ox+(t.x-m.minX)/2*m.tw - t.z*m.d}px;top:${m.oy+(t.y-m.minY)/2*m.th - t.z*m.d}px;width:${m.tw}px;height:${m.th}px;z-index:${t.z*10000+t.y*100+t.x}`;
+    e.innerHTML=`<i style="background:${KAT_RENK[TIP[t.type].kat]}"></i><svg><use href="#t-${t.type}"/></svg>`;
+    e.onpointerdown=(ev)=>{ ev.preventDefault(); tikla(t); };
+    alan.appendChild(e);
+  }
+  durumGuncelle();
+}
+function durumGuncelle(){
+  for(const t of O.tiles){ if(t.removed||!t.el) continue; t.el.classList.toggle('kapali', !isFree(t,O.tiles)); t.el.classList.toggle('secili', O.secili===t); }
+  $('#kalan').textContent = '🀄 '+O.tiles.filter(t=>!t.removed).length;
+}
+function sayacGuncelle(){ const s=O.sure; $('#sure').textContent='⏱ '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+function butonGuncelle(){ $('#ipucuSay').textContent=O.ipucu; $('#karSay').textContent=O.karistirma;  }
+
+function tikla(t){
+  if(O.bitti) return;
+  if(!isFree(t,O.tiles)){ SES.hata(); t.el.classList.remove('sallan'); void t.el.offsetWidth; t.el.classList.add('sallan'); return; }
+  if(O.secili===t){ O.secili=null; durumGuncelle(); return; }
+  if(O.secili && O.secili.type===t.type){
+    const a=O.secili; O.secili=null; a.removed=t.removed=true; O.gecmis.push([a,t]);
+    SES.eslesme(); const ti=TIP[t.type]; tost(ti.ad + (ti.yer? ' • '+ti.yer : ''));
+    [a,t].forEach(x=>{ x.el.classList.add('gidiyor'); const el=x.el; setTimeout(()=>el.remove(),260); x.el=null; });
+    durumGuncelle(); butonGuncelle(); kontrol(); return;
+  }
+  O.secili=t; SES.sec(); durumGuncelle();
+}
+function kontrol(){
+  if(O.tiles.every(t=>t.removed)){ kazandin(); return; }
+  if(!serbestCift(O.tiles)){
+    setTimeout(()=>{ if(karistir(O.tiles,O.r)){ tost('Hamle kalmadı, taşlar karıştırıldı!'); ciz(); } },450);
+  }
+}
+function geriAl(){
+  if(!O.gecmis.length||O.bitti) return; const [a,b]=O.gecmis.pop(); a.removed=b.removed=false; O.secili=null; ciz(); butonGuncelle();
+}
+function ipucu(){
+  if(O.bitti) return;
+  if(O.ipucu<=0){ tost('İpucu hakkın bitti'); SES.hata(); return; }
+  const c=serbestCift(O.tiles); if(!c) return;
+  O.ipucu--; O.yardim++; butonGuncelle();
+  c.forEach(t=>{ t.el.classList.remove('ipucu'); void t.el.offsetWidth; t.el.classList.add('ipucu'); });
+}
+function karistirBtn(){
+  if(O.bitti) return;
+  if(O.karistirma<=0){ tost('Karıştırma hakkın bitti'); SES.hata(); return; }
+  if(karistir(O.tiles,O.r)){ O.karistirma--; O.yardim++; O.secili=null; ciz(); butonGuncelle(); tost('Taşlar karıştırıldı'); }
+}
+function kazandin(){
+  O.bitti=true; SES.kazan();
+  const adet=O.tiles.length, hedef=Math.round(adet*2.2+20);
+  let y = 3; if(O.yardim>0 || O.sure>hedef) y=2; if(O.yardim>2 || O.sure>hedef*2) y=1;
+  const n=O.n; kayit.yildiz[n]=Math.max(kayit.yildiz[n]||0,y); kayit.sure[n]=Math.min(kayit.sure[n]||1e9,O.sure); kaydet();
+  const s=SEHIRLER[O.c], ad=['Bilge','Fıstık','Minik'][n%3], bilgi=s.bilgi[n % s.bilgi.length];
+  const son = n===BOLUM_SAYISI, sehirBitti = n%SEHIR_BASINA===0 && !son;
+  perde(`<h2>${son?'Tebrikler, şampiyon!':'Harika!'}</h2>
+   <div class="yildizlar">${'⭐'.repeat(y)}<span class="bos">${'⭐'.repeat(3-y)}</span></div>
+   <div style="font-weight:800;color:#6b3e1f">Süre: ${Math.floor(O.sure/60)}:${String(O.sure%60).padStart(2,'0')}</div>
+   <div class="konusma">${baykusSvg(ad,64)}<div class="balon"><b>${ad}:</b> ${son?'400 bölümün hepsini bitirdin! Türkiye\'yi baştan sona gezdik!': sehirBitti? s.ad+' bitti! Sıradaki durak: <b>'+SEHIRLER[O.c+1].ad+'</b>' : bilgi}</div></div>
+   <div class="dugmeler"><button class="btn mavi kucuk" id="tekrarBtn">↻ Tekrar</button>${son?'':'<button class="btn" id="sonrakiBtn">Sonraki ▶</button>'}</div>
+   <div class="dugmeler"><button class="btn mavi kucuk" id="menuBtn">☰ Bölümler</button></div>`);
+  $('#tekrarBtn').onclick=()=>{ perdeKapat(); oyunBaslat(n); };
+  if(!son) $('#sonrakiBtn').onclick=()=>{ perdeKapat(); oyunBaslat(n+1); };
+  $('#menuBtn').onclick=()=>{ perdeKapat(); seviyelerGoster(O.c); };
+}
+
+// ---------- başlat ----------
+window.addEventListener('DOMContentLoaded',()=>{
+  spriteKur();
+  $('#girisBaykus').innerHTML = baykusSvg('Fıstık',78)+baykusSvg('Bilge',100)+baykusSvg('Minik',62);
+  $('#oynaBtn').onclick=()=>oyunBaslat(enYuksekAcik());
+  $('#sehirlerBtn').onclick=haritaGoster;
+  $('#sesBtn').onclick=()=>{ kayit.ses=!kayit.ses; kaydet(); girisGoster(); };
+  $('#haritaGeri').onclick=girisGoster;
+  $('#sevGeri').onclick=haritaGoster;
+  $('#oyunGeri').onclick=()=>{ seviyelerGoster(O.c); };
+  $('#geriBtn').onclick=geriAl; $('#ipucuBtn').onclick=ipucu; $('#karBtn').onclick=karistirBtn;
+  window.addEventListener('resize',()=>{ if(O && $('#oyun').classList.contains('aktif')) ciz(); });
+  girisGoster();
+});
+
+// Android geri tuşu
+window.geriTusu=function(){
+  if($('#perde').classList.contains('aktif')){ if(!O||!O.bitti) perdeKapat(); return 'tamam'; }
+  const akt=document.querySelector('.ekran.aktif'); if(!akt) return 'cikis';
+  if(akt.id==='oyun'){ seviyelerGoster(O.c); return 'tamam'; }
+  if(akt.id==='seviye'){ haritaGoster(); return 'tamam'; }
+  if(akt.id==='harita'){ girisGoster(); return 'tamam'; }
+  return 'cikis';
+};
+
+</script></body></html>
