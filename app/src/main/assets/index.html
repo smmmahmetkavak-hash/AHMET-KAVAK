@@ -5,7 +5,7 @@
 <title>Üç Baykuş Mahjong</title>
 <meta name="claude:search" content="Türk motifli bir mahjong solitaire oyunu. Oyuncu aynı resimli serbest taşları eşleştirerek 20 şehirde 400 bölümü bitirir. Taşlarda tarihi yapılar, hayvanlar, kilim motifleri ve yöresel lezzetler var; üç sevimli baykuş rehberlik eder.">
 <style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:#2a1a0e;background:#1d3b5c}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Times New Roman",Times,"Liberation Serif",serif;color:#2a1a0e;background:#1d3b5c}
 button{font-family:inherit;cursor:pointer;border:none}
 .ekran{position:fixed;inset:0;display:none;flex-direction:column}
 .ekran.aktif{display:flex}
@@ -37,7 +37,7 @@ button{font-family:inherit;cursor:pointer;border:none}
   box-shadow:0 5px 0 rgba(0,0,0,.3);position:relative;overflow:hidden}
 .sehir b{font-size:19px;text-shadow:0 2px 3px rgba(0,0,0,.35)}
 .sehir small{font-weight:700;opacity:.95}
-.sehir.kilitli{filter:grayscale(.85) brightness(.7)}
+
 .sehir .kilit{position:absolute;right:10px;top:8px;font-size:22px}
 .seviyeler{grid-template-columns:repeat(4,1fr)}
 .sev{aspect-ratio:1;border-radius:14px;background:#f6ead0;font-weight:900;font-size:22px;color:#8e1b2b;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 0 #b89a5e}
@@ -138,6 +138,26 @@ button{font-family:inherit;cursor:pointer;border:none}
 .yuva.uyari{box-shadow:inset 0 0 0 3px rgba(255,80,80,.75),inset 0 2px 6px rgba(0,0,0,.6);animation:uyari 1s infinite}
 @keyframes uyari{50%{box-shadow:inset 0 0 0 3px rgba(255,80,80,.2),inset 0 2px 6px rgba(0,0,0,.6)}}
 #tepsiYuva{gap:10px}
+
+button{font-family:"Times New Roman",Times,"Liberation Serif",serif}
+/* tepsi: sadece 4 taş genişliğinde */
+#tepsi{align-self:center;width:max-content;margin:4px auto}
+#tepsiYuva{padding:7px 9px}
+/* bölüm ekranı: oyunla aynı yeşil çuha + koyu kahve */
+#seviye{background:radial-gradient(ellipse at 50% 30%,#2f7d5b 0%,#1a5239 55%,#0e3324 100%)}
+#seviye .ust,#harita .ust,#lig .ust{background:linear-gradient(#3a2215,#22130a);border-bottom:3px solid #6b4529}
+#seviye .ust h2,#harita .ust h2,#lig .ust h2{color:#ffd75e;font-size:24px;text-shadow:0 2px 0 #000}
+.ust .ikon-btn{background:radial-gradient(circle at 40% 30%,#5a3520,#2a160b);border:3px solid #8a5a38;color:#ffd75e}
+.sev{background:linear-gradient(180deg,#fffdf6,#f1e7cf);border:3px solid #6b4529;box-shadow:0 5px 0 #2a160b,0 8px 12px rgba(0,0,0,.35);color:#3a2215;font-size:30px}
+.sev .y{font-size:16px;color:#d49a12}
+.sev.kilitli{background:linear-gradient(180deg,#3a2215,#24140a);border-color:#5a3a22;box-shadow:0 5px 0 #0f0703,0 8px 12px rgba(0,0,0,.35)}
+.kilitSvg{filter:drop-shadow(0 3px 2px rgba(0,0,0,.5))}
+.sehir .kilit{right:6px;top:4px}
+.sehir.kilitli{background:linear-gradient(135deg,#3a2215,#24140a)!important;border:3px solid #5a3a22}
+.sehir.kilitli b,.sehir.kilitli small{opacity:.55}
+.sehir{border:3px solid rgba(255,255,255,.35)}
+
+#harita,#lig{background:radial-gradient(ellipse at 50% 30%,#2f7d5b 0%,#1a5239 55%,#0e3324 100%)}
 </style></head>
 <body>
 <section id="giris" class="ekran kilim">
@@ -780,21 +800,32 @@ function girisGoster(){
   ekran('giris');
 }
 
+const KILIT=(b)=>`<svg class="kilitSvg" viewBox="0 0 100 120" width="${b}" height="${b*1.2}">
+  <path d="M28 52 V34 a22 22 0 0 1 44 0 V52" fill="none" stroke="#5b4020" stroke-width="13" stroke-linecap="round"/>
+  <path d="M28 52 V34 a22 22 0 0 1 44 0 V52" fill="none" stroke="#c9a45a" stroke-width="8" stroke-linecap="round"/>
+  <path d="M33 50 V34 a17 17 0 0 1 22 -16" fill="none" stroke="#f3dc9a" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>
+  <rect x="12" y="48" width="76" height="62" rx="10" fill="#7a5524"/>
+  <rect x="15" y="50" width="70" height="56" rx="8" fill="#c9962f"/>
+  <rect x="15" y="50" width="70" height="14" rx="7" fill="#e3b956" opacity=".7"/>
+  <path d="M15 96 h70" stroke="#8a5f22" stroke-width="3"/>
+  <g fill="#7a5524">${[[22,58],[78,58],[22,98],[78,98]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.2"/>`).join('')}</g>
+  <circle cx="50" cy="74" r="7.5" fill="#2a1a0b"/><path d="M46 77 L44 92 H56 L54 77Z" fill="#2a1a0b"/>
+  <circle cx="50" cy="74" r="10.5" fill="none" stroke="#8a5f22" stroke-width="2"/></svg>`;
 // ---------- şehir haritası ----------
 function haritaGoster(){
   $('#sehirListe').innerHTML = SEHIRLER.map((s,c)=>{
     const ilk=c*SEHIR_BASINA+1, acik=acikMi(ilk);
     return `<button class="sehir ${acik?'':'kilitli'}" style="background:linear-gradient(135deg,${s.renk[0]},${s.renk[1]})" data-c="${c}">
-      ${acik?'':'<span class="kilit">🔒</span>'}<b>${c+1}. ${s.ad}</b><small>Bölüm ${ilk}–${ilk+SEHIR_BASINA-1}<br>⭐ ${sehirYildiz(c)} / ${SEHIR_BASINA*3}</small></button>`;}).join('');
+      ${acik?'':'<span class="kilit">'+KILIT(46)+'</span>'}<b>${c+1}. ${s.ad}</b><small>Bölüm ${ilk}–${ilk+SEHIR_BASINA-1}<br>⭐ ${sehirYildiz(c)} / ${SEHIR_BASINA*3}</small></button>`;}).join('');
   $('#sehirListe').querySelectorAll('.sehir').forEach(b=>b.onclick=()=>{
     const c=+b.dataset.c; if(!acikMi(c*SEHIR_BASINA+1)){ tost('Önce önceki şehri bitir!'); SES.hata(); return; } seviyelerGoster(c); });
   ekran('harita');
 }
 function seviyelerGoster(c){
   const s=SEHIRLER[c]; $('#sevBaslik').textContent=s.ad;
-  $('#seviyeler').closest('.ekran').style.background=`linear-gradient(160deg,${s.renk[0]},${s.renk[1]})`;
+  
   let h=''; for(let i=1;i<=SEHIR_BASINA;i++){ const n=c*SEHIR_BASINA+i, y=kayit.yildiz[n]||0, a=acikMi(n);
-    h+=`<button class="sev ${a?'':'kilitli'}" data-n="${n}">${a?n:'🔒'}<span class="y">${a?'★'.repeat(y)+'<span style="opacity:.3">'+'★'.repeat(3-y)+'</span>':''}</span></button>`; }
+    h+=`<button class="sev ${a?'':'kilitli'}" data-n="${n}">${a?n:KILIT(64)}<span class="y">${a?'★'.repeat(y)+'<span style="opacity:.3">'+'★'.repeat(3-y)+'</span>':''}</span></button>`; }
   $('#seviyeler').innerHTML=h;
   $('#seviyeler').querySelectorAll('.sev').forEach(b=>b.onclick=()=>{ const n=+b.dataset.n; if(!acikMi(n)){SES.hata();return;} oyunBaslat(n); });
   ekran('seviye');
@@ -900,6 +931,7 @@ function tasEl(t){
   return e;
 }
 function ciz(){
+  tepsiCiz(); seritCiz();
   const m=olcu(), alan=$('#tasAlani'); alan.innerHTML=''; golgeAyarla(alan, m.tw);
   const giris=O.ilk; O.ilk=false;
   const yon=O.b.yon, ofs={soldan:'translate(-110vw,0)',sagdan:'translate(110vw,0)',ustten:'translate(0,-110vh)',alttan:'translate(0,110vh)'}[yon];
@@ -911,7 +943,7 @@ function ciz(){
     alan.appendChild(e);
   }
   if(giris) requestAnimationFrame(()=>requestAnimationFrame(()=>{ for(const t of tahtaTaslari()) if(t.el) t.el.style.transform=''; setTimeout(()=>{ for(const t of tahtaTaslari()) if(t.el) t.el.style.transition=''; },1400); }));
-  tepsiCiz(); seritCiz(); durumGuncelle();
+  durumGuncelle();
 }
 function tepsiCiz(){
   const raf=$('#tepsiYuva'); raf.innerHTML=''; golgeAyarla(raf, 46);
