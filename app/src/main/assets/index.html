@@ -51,21 +51,36 @@ button{font-family:inherit;cursor:pointer;border:none}
 .rozet{background:rgba(0,0,0,.3);border-radius:10px;padding:5px 9px;font-weight:800;font-size:15px;white-space:nowrap}
 #tahta{flex:1;position:relative;overflow:hidden}
 #tasAlani{position:absolute;left:0;top:0}
-.tas{position:absolute;border-radius:12%;background:linear-gradient(145deg,#fffaf0,#f1e3c4);
-  box-shadow:var(--k1) var(--k1) 0 #e3cf9f,var(--k2) var(--k2) 0 #b99c5f,var(--k3) var(--k3) var(--k3) rgba(0,0,0,.35);
+.tas{position:absolute;border-radius:13%;background:linear-gradient(180deg,#ffffff 0%,#fbfbf8 60%,#efede6 100%);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.05),var(--k1) var(--k2) 0 #e3ded2,calc(var(--k1)*1.5) var(--k3) 0 #2f9a8d,calc(var(--k1)*2) var(--k4) 0 #1d6c62,calc(var(--k1)*2.5) var(--k5) var(--k3) rgba(0,0,0,.5);
   transition:transform .12s,opacity .25s,filter .15s}
-.tas svg{position:absolute;left:8%;top:10%;width:84%;height:76%;pointer-events:none}
-.tas i{position:absolute;right:7%;top:5%;width:11%;height:8%;border-radius:40%;pointer-events:none}
-.tas.kapali{filter:brightness(.78) saturate(.8)}
-.tas.secili{transform:translate(-3px,-5px);background:linear-gradient(145deg,#fff7b8,#ffd84a);filter:none}
+.tas svg{position:absolute;left:4%;top:5%;width:92%;height:88%;pointer-events:none;filter:drop-shadow(0 1.5px 0 rgba(0,0,0,.18)) saturate(1.15)}
+.tas.kapali{filter:brightness(.86)}
+.tas.secili{transform:translateY(-6px);background:linear-gradient(180deg,#fffbe0,#ffe68a);box-shadow:0 0 0 3px #ffd23f,var(--k1) var(--k2) 0 #e3ded2,calc(var(--k1)*1.5) var(--k3) 0 #2f9a8d,calc(var(--k1)*2) var(--k4) 0 #1d6c62,0 14px 18px rgba(0,0,0,.45)}
 .tas.ipucu{animation:ipucu .7s ease-in-out 3}
-@keyframes ipucu{50%{background:linear-gradient(145deg,#c8f7c5,#5fd35a);transform:translateY(-4px)}}
+@keyframes ipucu{50%{background:linear-gradient(180deg,#eaffe6,#8ee88a);transform:translateY(-5px)}}
 .tas.sallan{animation:sallan .3s}
 @keyframes sallan{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .tas.gidiyor{opacity:0;transform:scale(1.25) translateY(-14px);pointer-events:none}
-.alt{display:flex;justify-content:center;gap:10px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:rgba(0,0,0,.25);flex:none}
-.alt .btn{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:86px}
-.alt .btn span{font-size:12px;font-weight:800}
+#oyun{background:radial-gradient(ellipse at 50% 38%,#2f7d5b 0%,#1a5239 55%,#0e3324 100%)!important}
+#oyun::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.07;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cg fill='none' stroke='%23fff' stroke-width='2'%3E%3Crect x='15' y='15' width='30' height='30'/%3E%3Crect x='15' y='15' width='30' height='30' transform='rotate(45 30 30)'/%3E%3C/g%3E%3C/svg%3E")}
+#oyun .ust{background:transparent;position:relative;z-index:2}
+#oyun .baslik{text-align:center}
+#oyun .baslik b{font-size:21px;color:#ffd75e;text-shadow:0 2px 0 #6b3a00}
+#oyun .baslik small{color:#e7f3ea}
+.yuvarlak{width:46px;height:46px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 40% 30%,#b06a32,#6b3712);border:3px solid #d89a5c;box-shadow:0 4px 0 #3e1e06,0 6px 10px rgba(0,0,0,.4)}
+.yuvarlak svg{width:55%;height:55%}
+.rozet{background:rgba(0,0,0,.28);color:#fff}
+.alt{display:flex;justify-content:center;gap:34px;padding:8px 10px calc(14px + env(safe-area-inset-bottom));flex:none;position:relative;z-index:2}
+.aksiyon{position:relative;width:68px;height:68px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 40% 30%,#a8632d,#5f300f);border:4px solid #d89a5c;box-shadow:0 5px 0 #3e1e06,0 9px 14px rgba(0,0,0,.45);transition:transform .08s}
+.aksiyon:active{transform:translateY(4px);box-shadow:0 1px 0 #3e1e06}
+.aksiyon svg{width:52%;height:52%}
+.aksiyon .sayi{position:absolute;right:-8px;top:-8px;min-width:28px;height:28px;border-radius:14px;background:#c0262d;color:#fff;font-weight:900;font-size:15px;
+  display:flex;align-items:center;justify-content:center;border:2px solid #fff3;padding:0 6px;box-shadow:0 2px 4px rgba(0,0,0,.4)}
+.aksiyon.bos{filter:grayscale(.7) brightness(.75)}
 .tost{position:fixed;left:50%;top:76px;transform:translateX(-50%);background:#f6ead0;border:3px solid #d4a017;border-radius:14px;padding:7px 14px;
   font-weight:800;color:#5a2a00;box-shadow:0 6px 16px rgba(0,0,0,.35);opacity:0;transition:opacity .2s;pointer-events:none;z-index:99999;white-space:nowrap}
 .tost.goster{opacity:1}
@@ -108,15 +123,15 @@ button{font-family:inherit;cursor:pointer;border:none}
 
 <section id="oyun" class="ekran">
   <div class="ust">
-    <button class="ikon-btn" id="oyunGeri" aria-label="Geri">◀</button>
-    <div class="baslik"><b id="oyunSehir"></b><small id="oyunNo"></small></div>
-    <span class="rozet" id="kalan"></span><span class="rozet" id="sure"></span>
+    <button class="yuvarlak" id="oyunGeri" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 4 L7 12 L15 20" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="baslik"><b id="oyunSehir"></b><small><span id="oyunNo"></span> • <span id="kalan"></span></small></div>
+    <span class="rozet" id="sure"></span>
   </div>
   <div id="tahta"><div id="tasAlani"></div></div>
   <div class="alt">
-    <button class="btn mavi kucuk" id="geriBtn">↶<span>Geri Al</span></button>
-    <button class="btn kucuk" id="ipucuBtn">💡<span>İpucu (<b id="ipucuSay">3</b>)</span></button>
-    <button class="btn mavi kucuk" id="karBtn">🔀<span>Karıştır (<b id="karSay">3</b>)</span></button>
+    <button class="aksiyon" id="karBtn" aria-label="Karıştır"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4c4 0 6 10 10 10h4M18 14l3 3-3 3M3 17h4c1.6 0 2.8-1.6 3.8-3.6M13.2 9.6C14.2 8 15.4 7 17 7h4M18 4l3 3-3 3"/></svg><span class="sayi" id="karSay">3</span></button>
+    <button class="aksiyon" id="ipucuBtn" aria-label="İpucu"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/><path d="M12.8 7l-2 3.2h2.6l-2 3.2" stroke="#ffd75e"/></svg><span class="sayi" id="ipucuSay">3</span></button>
+    <button class="aksiyon" id="geriBtn" aria-label="Geri Al"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6L4 11l5 5"/><path d="M4 11h10a6 6 0 0 1 0 12h-2"/></svg><span class="sayi" id="geriSay">0</span></button>
   </div>
 </section>
 
@@ -718,7 +733,7 @@ function oyunBaslat(n){
   const b=bolumOlustur(n), c=sehirOf(n), s=SEHIRLER[c];
   O={ n, c, tiles:b.tiles, secili:null, gecmis:[], ipucu:3, karistirma:3, yardim:0, baslangic:Date.now(), sure:0, bitti:false, r:rngOf(Date.now()) };
   kayit.son=n; kaydet();
-  $('#oyun').style.background=`radial-gradient(circle at 50% 35%,${s.renk[1]},${s.renk[0]})`;
+  
   $('#oyunSehir').textContent=s.ad; $('#oyunNo').textContent=`Bölüm ${n} / ${BOLUM_SAYISI}`;
   ekran('oyun'); ciz(); sayacGuncelle(); butonGuncelle();
   clearInterval(oyunBaslat.t); oyunBaslat.t=setInterval(()=>{ if(O&&!O.bitti&&!$('#perde').classList.contains('aktif')) { O.sure++; sayacGuncelle(); } },1000);
@@ -742,7 +757,7 @@ function sehirTanit(c){
 function olcu(){
   const alan=$('#tahta'), W=alan.clientWidth, H=alan.clientHeight, L=O.tiles;
   const minX=Math.min(...L.map(t=>t.x)), maxX=Math.max(...L.map(t=>t.x)), minY=Math.min(...L.map(t=>t.y)), maxY=Math.max(...L.map(t=>t.y)), maxZ=Math.max(...L.map(t=>t.z));
-  const kolon=(maxX-minX)/2+1, satir=(maxY-minY)/2+1, ORAN=1.28, DER=.09;
+  const kolon=(maxX-minX)/2+1, satir=(maxY-minY)/2+1, ORAN=1.26, DER=.11;
   const pad=10;
   const tw=Math.min((W-2*pad)/(kolon+maxZ*DER+.12), (H-2*pad)/((satir*ORAN)+maxZ*DER+.12), 96);
   const th=tw*ORAN, d=tw*DER;
@@ -751,12 +766,12 @@ function olcu(){
 }
 function ciz(){
   const m=olcu(), alan=$('#tasAlani'); alan.innerHTML='';
-  alan.style.setProperty('--k1',(m.tw*.035).toFixed(1)+'px'); alan.style.setProperty('--k2',(m.tw*.075).toFixed(1)+'px'); alan.style.setProperty('--k3',(m.tw*.11).toFixed(1)+'px');
+  [['--k1',.012],['--k2',.03],['--k3',.075],['--k4',.12],['--k5',.17]].forEach(([k,v])=>alan.style.setProperty(k,(m.tw*v).toFixed(1)+'px'));
   for(const t of O.tiles){
     if(t.removed) continue;
     const e=document.createElement('div'); e.className='tas'; t.el=e;
-    e.style.cssText+=`left:${m.ox+(t.x-m.minX)/2*m.tw - t.z*m.d}px;top:${m.oy+(t.y-m.minY)/2*m.th - t.z*m.d}px;width:${m.tw}px;height:${m.th}px;z-index:${t.z*10000+t.y*100+t.x}`;
-    e.innerHTML=`<i style="background:${KAT_RENK[TIP[t.type].kat]}"></i><svg><use href="#t-${t.type}"/></svg>`;
+    e.style.cssText+=`left:${m.ox+(t.x-m.minX)/2*m.tw - t.z*m.d*.5}px;top:${m.oy+(t.y-m.minY)/2*m.th - t.z*m.d*1.3}px;width:${m.tw}px;height:${m.th}px;z-index:${t.z*10000+t.y*100+t.x}`;
+    e.innerHTML=`<svg><use href="#t-${t.type}"/></svg>`;
     e.onpointerdown=(ev)=>{ ev.preventDefault(); tikla(t); };
     alan.appendChild(e);
   }
@@ -764,10 +779,10 @@ function ciz(){
 }
 function durumGuncelle(){
   for(const t of O.tiles){ if(t.removed||!t.el) continue; t.el.classList.toggle('kapali', !isFree(t,O.tiles)); t.el.classList.toggle('secili', O.secili===t); }
-  $('#kalan').textContent = '🀄 '+O.tiles.filter(t=>!t.removed).length;
+  $('#kalan').textContent = O.tiles.filter(t=>!t.removed).length+' taş';
 }
 function sayacGuncelle(){ const s=O.sure; $('#sure').textContent='⏱ '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
-function butonGuncelle(){ $('#ipucuSay').textContent=O.ipucu; $('#karSay').textContent=O.karistirma;  }
+function butonGuncelle(){ $('#ipucuSay').textContent=O.ipucu; $('#karSay').textContent=O.karistirma; $('#geriSay').textContent=O.gecmis.length; $('#ipucuBtn').classList.toggle('bos',!O.ipucu); $('#karBtn').classList.toggle('bos',!O.karistirma); $('#geriBtn').classList.toggle('bos',!O.gecmis.length); }
 
 function tikla(t){
   if(O.bitti) return;
