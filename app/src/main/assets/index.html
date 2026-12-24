@@ -206,50 +206,81 @@ button{font-family:"Times New Roman",Times,"Liberation Serif",serif}
 .sev.zor{border-color:#c0262d;background:linear-gradient(180deg,#fff3ef,#f6d6cc)}
 .sev.zor::after{content:"Zor";font-size:12px;color:#c0262d;font-weight:700}
 .kutu{max-height:92vh;overflow-y:auto}
+#karListe,#albumIcerik,.liste,#ligIcerik{min-height:0}
+
+/* --- baykuş tepkileri --- */
+.ucBaykus{display:flex;justify-content:center;align-items:flex-end;gap:2px;margin:4px 0 2px;height:104px}
+.ub{position:relative;animation-delay:var(--g)}
+.ub img{height:74px;filter:drop-shadow(0 4px 4px rgba(0,0,0,.25));display:block}
+.ub.ana img{height:100px}
+.sevin .ub{animation:sevinc .7s ease-in-out infinite;animation-delay:var(--g)}
+@keyframes sevinc{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-18px) rotate(-6deg)}60%{transform:translateY(-6px) rotate(5deg)}}
+.uzul .ub{animation:uzuntu 2.2s ease-in-out infinite;animation-delay:var(--g);transform-origin:50% 100%}
+@keyframes uzuntu{0%,100%{transform:translateY(2px) rotate(0)}50%{transform:translateY(5px) rotate(-3deg) scale(.97)}}
+.uzul .ub img{filter:drop-shadow(0 4px 4px rgba(0,0,0,.25)) saturate(.75)}
+.yas{position:absolute;left:36%;top:44%;width:7px;height:10px;background:#5ec8ff;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;opacity:0;animation:yas 1.6s ease-in infinite;animation-delay:calc(var(--g) + .3s)}
+.yas.y2{left:60%;animation-delay:calc(var(--g) + 1.1s)}
+.ub.ana .yas{top:42%}
+@keyframes yas{0%{opacity:0;transform:translateY(0)}15%{opacity:1}100%{opacity:0;transform:translateY(34px)}}
+.alkis{position:fixed;transform:translate(-50%,-50%);z-index:100003;pointer-events:none;text-align:center;padding:26px 40px 14px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,236,170,.95),rgba(255,214,110,.75) 60%,rgba(255,214,110,0));animation:alkisGel 1.6s ease-out forwards}
+.alkis b{display:block;margin-top:2px;font-size:22px;color:#ffe066;text-shadow:0 2px 0 #7a3b00,0 0 10px rgba(0,0,0,.5);white-space:nowrap}
+.alkisGovde{position:relative;display:inline-block}
+.alkisGovde img{height:120px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+.kanat{position:absolute;top:46px;width:40px;height:60px}
+.kanat.sol{left:-18px;transform-origin:80% 20%;animation:kanatSol .18s ease-in-out 8 alternate}
+.kanat.sag{right:-18px;transform:scaleX(-1);transform-origin:20% 20%;animation:kanatSag .18s ease-in-out 8 alternate}
+@keyframes kanatSol{from{transform:rotate(-35deg)}to{transform:translateX(34px) rotate(30deg)}}
+@keyframes kanatSag{from{transform:scaleX(-1) rotate(-35deg)}to{transform:scaleX(-1) translateX(34px) rotate(30deg)}}
+.alkis .el{position:absolute;left:50%;top:40%;font-size:24px;opacity:0;animation:el 1.1s ease-out forwards;animation-delay:var(--d)}
+@keyframes el{0%{opacity:0;transform:translate(-50%,0) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),-90px) scale(1.15) rotate(15deg)}}
+@keyframes alkisGel{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}20%{transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%)}}
+.dilBtn{left:auto;right:auto;font-size:15px!important;width:auto!important;padding:0 10px!important}
+.dilListe{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.dilListe .btn{margin:0;width:100%}
 </style></head>
 <body>
 <section id="giris" class="ekran sakin">
   <div class="orta">
     <div class="baykuslar" id="girisBaykus"></div>
-    <div class="logo"><h1>Üç Baykuş<span>MAHJONG</span></h1><p>Şehir Şehir Türkiye • 400 Bölüm</p></div>
+    <div class="logo"><h1>Üç Baykuş<span>MAHJONG</span></h1><p data-t="alt"></p></div>
     <button class="btn" id="oynaBtn">▶ Oyna</button>
-    <button class="btn mavi" id="sehirlerBtn">🗺️ Şehirler</button>
+    <button class="btn mavi" id="sehirlerBtn" data-t="sehirler"></button>
     <button class="btn lig" id="ligBtn">Lig</button>
     <button class="btn lig" id="albumBtn">Taş Albümü</button>
     <button class="btn karBtn" id="karakterBtn">Kardeşini seç</button>
-    <button class="ikon-btn" id="sesBtn" aria-label="Ses">🔊</button>
+    <button class="ikon-btn" id="sesBtn" data-ta="a_ses">🔊</button><button class="ikon-btn dilBtn" id="dilBtn">🌐</button>
   </div>
 </section>
 
 <section id="harita" class="ekran sakin">
-  <div class="ust"><button class="ikon-btn" id="haritaGeri" aria-label="Geri">◀</button><h2>Şehirler</h2></div>
+  <div class="ust"><button class="ikon-btn" id="haritaGeri" data-ta="a_don">◀</button><h2 data-t="sehirlerB"></h2></div>
   <div class="liste" id="sehirListe"></div>
 </section>
 
 <section id="lig" class="ekran sakin">
-  <div class="ust"><button class="ikon-btn" id="ligGeri" aria-label="Geri">◀</button><h2>Ligler ve Puan</h2></div>
+  <div class="ust"><button class="ikon-btn" id="ligGeri" data-ta="a_don">◀</button><h2 data-t="ligB"></h2></div>
   <div id="ligIcerik"></div>
 </section>
 
 <section id="album" class="ekran sakin">
-  <div class="ust"><button class="ikon-btn" id="albumGeri" aria-label="Geri">◀</button><h2>Taş Albümü</h2></div>
+  <div class="ust"><button class="ikon-btn" id="albumGeri" data-ta="a_don">◀</button><h2 data-t="albumB"></h2></div>
   <div id="albumIcerik"></div>
 </section>
 
 <section id="karakter" class="ekran sakin">
-  <div class="ust"><button class="ikon-btn" id="karGeri" aria-label="Geri">◀</button><h2>Kardeşini seç</h2></div>
+  <div class="ust"><button class="ikon-btn" id="karGeri" data-ta="a_don">◀</button><h2 data-t="kardes"></h2></div>
   <div id="karListe"></div>
-  <p class="karNot">Seçtiğin kardeş oyunda sana eşlik eder ve oyunun logosunda görünür.</p>
+  <p class="karNot" data-t="kardesNot"></p>
 </section>
 
 <section id="seviye" class="ekran">
-  <div class="ust"><button class="ikon-btn" id="sevGeri" aria-label="Geri">◀</button><h2 id="sevBaslik"></h2></div>
+  <div class="ust"><button class="ikon-btn" id="sevGeri" data-ta="a_don">◀</button><h2 id="sevBaslik"></h2></div>
   <div class="liste seviyeler" id="seviyeler"></div>
 </section>
 
 <section id="oyun" class="ekran">
   <div class="ust">
-    <button class="yuvarlak" id="oyunGeri" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 4 L7 12 L15 20" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="yuvarlak" id="oyunGeri" data-ta="a_don"><svg viewBox="0 0 24 24"><path d="M15 4 L7 12 L15 20" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="baslik"><b id="oyunSehir"></b><small><span id="oyunNo"></span> • <span id="kalan"></span></small></div>
     <div class="sagUst"><span class="rozet">⭐ <b id="puan">0</b></span><span class="rozet" id="sure"></span></div>
   </div>
@@ -257,9 +288,9 @@ button{font-family:"Times New Roman",Times,"Liberation Serif",serif}
   <div id="tahta"><div id="tasAlani"></div></div>
   <div id="serit" class="raf seritRaf"><div id="seritKaydir"><div id="seritIc"></div></div></div>
   <div class="alt">
-    <button class="aksiyon" id="karBtn" aria-label="Karıştır"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4c4 0 6 10 10 10h4M18 14l3 3-3 3M3 17h4c1.6 0 2.8-1.6 3.8-3.6M13.2 9.6C14.2 8 15.4 7 17 7h4M18 4l3 3-3 3"/></svg><span class="sayi" id="karSay">3</span></button>
-    <button class="aksiyon" id="ipucuBtn" aria-label="İpucu"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/><path d="M12.8 7l-2 3.2h2.6l-2 3.2" stroke="#ffd75e"/></svg><span class="sayi" id="ipucuSay">3</span></button>
-    <button class="aksiyon" id="geriBtn" aria-label="Geri Al"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6L4 11l5 5"/><path d="M4 11h10a6 6 0 0 1 0 12h-2"/></svg><span class="sayi" id="geriSay">0</span></button>
+    <button class="aksiyon" id="karBtn" data-ta="a_kar"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4c4 0 6 10 10 10h4M18 14l3 3-3 3M3 17h4c1.6 0 2.8-1.6 3.8-3.6M13.2 9.6C14.2 8 15.4 7 17 7h4M18 4l3 3-3 3"/></svg><span class="sayi" id="karSay">3</span></button>
+    <button class="aksiyon" id="ipucuBtn" data-ta="a_ipucu"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/><path d="M12.8 7l-2 3.2h2.6l-2 3.2" stroke="#ffd75e"/></svg><span class="sayi" id="ipucuSay">3</span></button>
+    <button class="aksiyon" id="geriBtn" data-ta="a_geri"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6L4 11l5 5"/><path d="M4 11h10a6 6 0 0 1 0 12h-2"/></svg><span class="sayi" id="geriSay">0</span></button>
   </div>
 </section>
 
@@ -1054,6 +1085,199 @@ T('kandil','sembol','Kandil','',`<path d="M50 4 V20" stroke="#a06a2a" stroke-wid
   <path d="M36 76 H64 L58 86 H42Z" fill="#c8902a"/><circle cx="50" cy="90" r="3" fill="#c8902a"/>`);
 })();
 
+// ÜÇ BAYKUŞ MAHJONG — dil desteği (tr, en, de, es, fr, ru)
+const DILLER = { tr:'Türkçe', en:'English', de:'Deutsch', es:'Español', fr:'Français', ru:'Русский' };
+const METIN = {
+tr:{
+ alt:'Şehir Şehir Türkiye • 400 Bölüm', oyna:'▶ Oyna', devam:'▶ Devam Et (Bölüm {n})', sehirler:'🗺️ Şehirler', sehirlerB:'Şehirler',
+ lig:'{lig} Ligi', ligB:'Ligler ve Puan', album:'📖 Taş Albümü {a}/{b}', albumB:'Taş Albümü', kardes:'Kardeşini seç',
+ kardesNot:'Seçtiğin kardeş oyunda sana eşlik eder ve oyunun logosunda görünür.', secildi:'Seçildi', dil:'Dil',
+ kesfettin:'taş keşfettin', albumIpucu:'Her yeni bölümde yeni taşlar çıkar. Bir taşı keşfetmek için onu eşleştirmen yeter.',
+ kat_yer:'Tarihi Yerler', kat_hayvan:'Hayvanlar', kat_motif:'Kilim Motifleri', kat_lezzet:'Lezzetler', kat_sembol:'Kültür',
+ k_Bilge:'Ağabey. Tarihi yerleri çok iyi bilir.', k_Fıstık:'Neşeli kız kardeş. Yemekleri ve yerel yerleri sever.', k_Minik:'En küçükleri. Şarkı söylemeye bayılır.',
+ aralik:'Bölüm {a}–{b}', oncekiBitir:'Önce önceki şehri bitir!',
+ l0:'Bronz', l1:'Gümüş', l2:'Altın', l3:'Platin', l4:'Elmas', l5:'Yakut',
+ puanX:'{p} puan', ligeKaldi:'{lig} ligine {p} puan kaldı', enYuksek:'En yüksek ligdesin!',
+ puanNasil:'Puan nasıl kazanılır: Her eşleşme 10 puan. Hızlı eşleşmeler kombo yapar (x2, x3… x5). Bölüm sonunda yıldız başına bonus. Her bölümün en iyi puanın sayılır.<br><br>Diğer oyuncularla çevrimiçi sıralama yakında Google Play Oyunlar ile açılacak.',
+ reklamYok:'Reklam şu an yok, biraz sonra dene', reklamHata:'Reklam açılamadı', reklam:'Reklam', denemeReklam:'Deneme reklamı', reklamNot:'Gerçek reklam, telefona kurulan uygulamada gösterilir.',
+ bolum:'Bölüm {n}', zor:'Zor', zorTost:'⚠ Zor bölüm! Tepsiyi dikkatli kullan', yeniTasVar:'✨ Bu bölümde yeni bir taş var!',
+ gizliTanit:'Bazı taşların <b>arkası dönük</b>! Üstündeki taşları kaldırıp taşı serbest bırakınca kendiliğinden döner ve resmi görünür.',
+ seritTanit:'Alttaki <b>kayan rafta</b> taşlar var! Raftaki taşların hepsi serbest; parmağınla kaydırıp istediğini seçebilirsin.',
+ yeniOzellik:'Yeni özellik!', anladim:'Anladım!', hosgeldin:'Hoş geldin!', baslayalim:'Başlayalım!', hadi:'Hadi oynayalım!',
+ ogretici:'Ben <b>{ad}</b>! Bir taşa dokun, yukarıdaki <b>tepsiye</b> gitsin. Aynı resimden <b>iki taş</b> tepside buluşunca ikisi birden kaybolur.<br><br>Tepside sadece <b>4 yer</b> var! 4 yuva eşleşmeden dolarsa bölüm biter. Koyu görünen taşlar henüz alınamaz: üstünde taş olmamalı, sağı ya da solu boş olmalı.',
+ yeniDurak:'Yeni durak: <b>{sehir}</b>!', tasN:'{n} taş',
+ tepsiDoldu:'Tepsi doldu!', tepsiDolduM:'Eyvah… 4 yuvanın hepsi doldu ama eşleşme olmadı. Bu bölüm bitti… ama bir şansın daha var!',
+ reklamGeri:'▶ Reklam izle, taşları geri koy', tekrarOyna:'↻ Bölümü tekrar oyna', bolumler:'☰ Bölümler', yerineDondu:'Taşlar yerine döndü, devam!',
+ hamleYok:'Hamle kalmadı!', hamleYokM:'Alınabilecek taş kalmadı. Taşları karıştıralım mı?', karistirN:'🔀 Karıştır ({n} hak)',
+ reklamKar:'▶ Reklam izle, ücretsiz karıştır', bastan:'↻ Baştan başla', karisti:'Taşlar karıştırıldı',
+ ipucuAd:'İpucu', karAd:'Karıştırma', hakBitti:'{tur} hakkın bitti', hakBittiM:'Kısa bir reklam izlersen sana 1 {tur} hakkı veririm!',
+ vazgec:'Vazgeç', reklamIzle:'▶ Reklam izle', artiBir:'+1 {tur} hakkı', ipucuYok:'Şu an eşleşen serbest taş yok, karıştırmayı dene',
+ sampiyon:'Tebrikler, şampiyon!', harika:'Harika!', sure:'Süre', puan:'Puan', bonus:'bonus', yeniLig:'Yeni lig: {lig}!', ustLig:'Tebrikler, bir üst lige çıktın',
+ yeniTaslar:'Yeni keşfettiğin taşlar', albumSay:'Albüm: {a} / {b}', vay3:'Vay canına, 3 yıldız! ',
+ hepsiBitti:'400 bölümün hepsini bitirdin! Türkiye\'yi baştan sona gezdik!', sehirBitti:'{sehir} bitti! Sıradaki durak: <b>{sonraki}</b>',
+ tekrar:'↻ Tekrar', sonraki:'Sonraki ▶', yeniTas:'✨ Yeni taş: {ad}', kombo:'Kombo x{n}!', bravo:'Bravo!',
+ a_kar:'Karıştır', a_ipucu:'İpucu', a_geri:'Geri Al', a_don:'Geri', a_ses:'Ses'
+},
+en:{
+ alt:'City by City Türkiye • 400 Levels', oyna:'▶ Play', devam:'▶ Continue (Level {n})', sehirler:'🗺️ Cities', sehirlerB:'Cities',
+ lig:'{lig} League', ligB:'Leagues & Points', album:'📖 Tile Album {a}/{b}', albumB:'Tile Album', kardes:'Choose your sibling',
+ kardesNot:'The sibling you pick plays along with you and appears on the game logo.', secildi:'Selected', dil:'Language',
+ kesfettin:'tiles discovered', albumIpucu:'New tiles appear as you play new levels. Match a tile once to discover it.',
+ kat_yer:'Historic Places', kat_hayvan:'Animals', kat_motif:'Kilim Motifs', kat_lezzet:'Flavours', kat_sembol:'Culture',
+ k_Bilge:'The big brother. Knows all about historic places.', k_Fıstık:'The cheerful sister. Loves food and local spots.', k_Minik:'The youngest. Loves to sing.',
+ aralik:'Levels {a}–{b}', oncekiBitir:'Finish the previous city first!',
+ l0:'Bronze', l1:'Silver', l2:'Gold', l3:'Platinum', l4:'Diamond', l5:'Ruby',
+ puanX:'{p} points', ligeKaldi:'{p} points to {lig} League', enYuksek:'You are in the top league!',
+ puanNasil:'How to earn points: every match is worth 10 points. Quick matches build combos (x2, x3… x5). You get a bonus per star at the end of a level. Your best score on each level counts.<br><br>Online rankings with other players are coming soon with Google Play Games.',
+ reklamYok:'No ad available right now, try again later', reklamHata:'The ad could not be opened', reklam:'Ad', denemeReklam:'Test ad', reklamNot:'Real ads are shown in the installed app.',
+ bolum:'Level {n}', zor:'Hard', zorTost:'⚠ Hard level! Use the tray carefully', yeniTasVar:'✨ There is a new tile in this level!',
+ gizliTanit:'Some tiles are <b>face down</b>! Clear the tiles on top to free one and it flips over on its own.',
+ seritTanit:'There are tiles on the <b>sliding shelf</b> below! Every tile on the shelf is free; swipe it and pick the one you want.',
+ yeniOzellik:'New feature!', anladim:'Got it!', hosgeldin:'Welcome!', baslayalim:'Let\'s start!', hadi:'Let\'s play!',
+ ogretici:'I\'m <b>{ad}</b>! Tap a tile to send it to the <b>tray</b> above. When <b>two tiles</b> with the same picture meet in the tray, both disappear.<br><br>The tray has only <b>4 slots</b>! If all 4 fill up without a match, the level ends. Dark tiles can\'t be taken yet: nothing may sit on top, and the left or right side must be open.',
+ yeniDurak:'Next stop: <b>{sehir}</b>!', tasN:'{n} tiles',
+ tepsiDoldu:'Tray full!', tepsiDolduM:'Oh no… all 4 slots are full and there is no match. This level is over… but you get one more chance!',
+ reklamGeri:'▶ Watch an ad, put the tiles back', tekrarOyna:'↻ Replay level', bolumler:'☰ Levels', yerineDondu:'Tiles are back, keep going!',
+ hamleYok:'No moves left!', hamleYokM:'No tiles can be taken. Shall we shuffle?', karistirN:'🔀 Shuffle ({n} left)',
+ reklamKar:'▶ Watch an ad, shuffle for free', bastan:'↻ Start over', karisti:'Tiles shuffled',
+ ipucuAd:'Hint', karAd:'Shuffle', hakBitti:'Out of {tur}s', hakBittiM:'Watch a short ad and I\'ll give you 1 more {tur}!',
+ vazgec:'Cancel', reklamIzle:'▶ Watch ad', artiBir:'+1 {tur}', ipucuYok:'No free matching tiles right now, try shuffling',
+ sampiyon:'Congratulations, champion!', harika:'Great!', sure:'Time', puan:'Score', bonus:'bonus', yeniLig:'New league: {lig}!', ustLig:'Congratulations, you moved up a league',
+ yeniTaslar:'Tiles you just discovered', albumSay:'Album: {a} / {b}', vay3:'Wow, 3 stars! ',
+ hepsiBitti:'You finished all 400 levels! We toured Türkiye from end to end!', sehirBitti:'{sehir} done! Next stop: <b>{sonraki}</b>',
+ tekrar:'↻ Again', sonraki:'Next ▶', yeniTas:'✨ New tile: {ad}', kombo:'Combo x{n}!', bravo:'Bravo!',
+ a_kar:'Shuffle', a_ipucu:'Hint', a_geri:'Undo', a_don:'Back', a_ses:'Sound'
+},
+de:{
+ alt:'Stadt für Stadt Türkei • 400 Level', oyna:'▶ Spielen', devam:'▶ Weiter (Level {n})', sehirler:'🗺️ Städte', sehirlerB:'Städte',
+ lig:'{lig}-Liga', ligB:'Ligen & Punkte', album:'📖 Steinalbum {a}/{b}', albumB:'Steinalbum', kardes:'Geschwister wählen',
+ kardesNot:'Das gewählte Geschwisterchen begleitet dich im Spiel und erscheint im Spiellogo.', secildi:'Gewählt', dil:'Sprache',
+ kesfettin:'Steine entdeckt', albumIpucu:'In neuen Leveln tauchen neue Steine auf. Ein Stein ist entdeckt, sobald du ihn einmal paarst.',
+ kat_yer:'Historische Orte', kat_hayvan:'Tiere', kat_motif:'Kelim-Motive', kat_lezzet:'Köstlichkeiten', kat_sembol:'Kultur',
+ k_Bilge:'Der große Bruder. Kennt alle historischen Orte.', k_Fıstık:'Die fröhliche Schwester. Liebt Essen und besondere Orte.', k_Minik:'Die Jüngste. Singt für ihr Leben gern.',
+ aralik:'Level {a}–{b}', oncekiBitir:'Schließe zuerst die vorherige Stadt ab!',
+ l0:'Bronze', l1:'Silber', l2:'Gold', l3:'Platin', l4:'Diamant', l5:'Rubin',
+ puanX:'{p} Punkte', ligeKaldi:'Noch {p} Punkte bis zur {lig}-Liga', enYuksek:'Du bist in der höchsten Liga!',
+ puanNasil:'So sammelst du Punkte: Jedes Paar bringt 10 Punkte. Schnelle Paare ergeben Kombos (x2, x3… x5). Am Levelende gibt es einen Bonus pro Stern. Es zählt deine beste Punktzahl pro Level.<br><br>Online-Ranglisten mit anderen Spielern kommen bald mit Google Play Spiele.',
+ reklamYok:'Gerade keine Werbung verfügbar, versuche es später', reklamHata:'Werbung konnte nicht geöffnet werden', reklam:'Werbung', denemeReklam:'Testwerbung', reklamNot:'Echte Werbung erscheint in der installierten App.',
+ bolum:'Level {n}', zor:'Schwer', zorTost:'⚠ Schweres Level! Nutze das Tablett mit Bedacht', yeniTasVar:'✨ In diesem Level gibt es einen neuen Stein!',
+ gizliTanit:'Manche Steine liegen <b>verdeckt</b>! Räume die Steine darüber ab – sobald er frei ist, dreht er sich von selbst um.',
+ seritTanit:'Auf dem <b>Schieberegal</b> unten liegen Steine! Alle Steine im Regal sind frei; wische und wähle den gewünschten.',
+ yeniOzellik:'Neue Funktion!', anladim:'Verstanden!', hosgeldin:'Willkommen!', baslayalim:'Los geht\'s!', hadi:'Auf geht\'s!',
+ ogretici:'Ich bin <b>{ad}</b>! Tippe auf einen Stein, damit er auf das <b>Tablett</b> oben wandert. Treffen sich <b>zwei gleiche Steine</b> auf dem Tablett, verschwinden beide.<br><br>Das Tablett hat nur <b>4 Plätze</b>! Füllen sich alle 4 ohne Paar, ist das Level vorbei. Dunkle Steine sind noch blockiert: Es darf nichts darauf liegen, und links oder rechts muss frei sein.',
+ yeniDurak:'Nächster Halt: <b>{sehir}</b>!', tasN:'{n} Steine',
+ tepsiDoldu:'Tablett voll!', tepsiDolduM:'Oh nein… alle 4 Plätze sind voll, aber kein Paar. Dieses Level ist vorbei… doch du hast noch eine Chance!',
+ reklamGeri:'▶ Werbung ansehen, Steine zurücklegen', tekrarOyna:'↻ Level wiederholen', bolumler:'☰ Level', yerineDondu:'Steine sind zurück, weiter geht\'s!',
+ hamleYok:'Keine Züge mehr!', hamleYokM:'Kein Stein kann genommen werden. Sollen wir mischen?', karistirN:'🔀 Mischen ({n} übrig)',
+ reklamKar:'▶ Werbung ansehen, kostenlos mischen', bastan:'↻ Neu starten', karisti:'Steine gemischt',
+ ipucuAd:'Tipp', karAd:'Mischen', hakBitti:'Keine {tur}-Chancen mehr', hakBittiM:'Schau dir kurz Werbung an, dann bekommst du 1 weitere {tur}-Chance!',
+ vazgec:'Abbrechen', reklamIzle:'▶ Werbung ansehen', artiBir:'+1 {tur}', ipucuYok:'Gerade kein freies Paar, versuche es mit Mischen',
+ sampiyon:'Glückwunsch, Champion!', harika:'Super!', sure:'Zeit', puan:'Punkte', bonus:'Bonus', yeniLig:'Neue Liga: {lig}!', ustLig:'Glückwunsch, du bist eine Liga aufgestiegen',
+ yeniTaslar:'Neu entdeckte Steine', albumSay:'Album: {a} / {b}', vay3:'Wahnsinn, 3 Sterne! ',
+ hepsiBitti:'Du hast alle 400 Level geschafft! Wir haben die ganze Türkei bereist!', sehirBitti:'{sehir} geschafft! Nächster Halt: <b>{sonraki}</b>',
+ tekrar:'↻ Nochmal', sonraki:'Weiter ▶', yeniTas:'✨ Neuer Stein: {ad}', kombo:'Kombo x{n}!', bravo:'Bravo!',
+ a_kar:'Mischen', a_ipucu:'Tipp', a_geri:'Rückgängig', a_don:'Zurück', a_ses:'Ton'
+},
+es:{
+ alt:'Ciudad a ciudad Türkiye • 400 niveles', oyna:'▶ Jugar', devam:'▶ Continuar (Nivel {n})', sehirler:'🗺️ Ciudades', sehirlerB:'Ciudades',
+ lig:'Liga {lig}', ligB:'Ligas y puntos', album:'📖 Álbum de fichas {a}/{b}', albumB:'Álbum de fichas', kardes:'Elige a tu hermano',
+ kardesNot:'El hermano que elijas te acompaña en el juego y aparece en el logotipo.', secildi:'Elegido', dil:'Idioma',
+ kesfettin:'fichas descubiertas', albumIpucu:'En cada nivel nuevo aparecen fichas nuevas. Para descubrir una ficha, basta con emparejarla.',
+ kat_yer:'Lugares históricos', kat_hayvan:'Animales', kat_motif:'Motivos de kilim', kat_lezzet:'Sabores', kat_sembol:'Cultura',
+ k_Bilge:'El hermano mayor. Lo sabe todo sobre lugares históricos.', k_Fıstık:'La hermana alegre. Le encanta la comida y los rincones locales.', k_Minik:'La más pequeña. Le encanta cantar.',
+ aralik:'Niveles {a}–{b}', oncekiBitir:'¡Primero termina la ciudad anterior!',
+ l0:'Bronce', l1:'Plata', l2:'Oro', l3:'Platino', l4:'Diamante', l5:'Rubí',
+ puanX:'{p} puntos', ligeKaldi:'Faltan {p} puntos para la Liga {lig}', enYuksek:'¡Estás en la liga más alta!',
+ puanNasil:'Cómo ganar puntos: cada pareja vale 10 puntos. Las parejas rápidas hacen combos (x2, x3… x5). Al final del nivel hay un bonus por estrella. Cuenta tu mejor puntuación en cada nivel.<br><br>Pronto llegará la clasificación en línea con otros jugadores mediante Google Play Juegos.',
+ reklamYok:'No hay anuncios ahora, inténtalo más tarde', reklamHata:'No se pudo abrir el anuncio', reklam:'Anuncio', denemeReklam:'Anuncio de prueba', reklamNot:'Los anuncios reales se muestran en la app instalada.',
+ bolum:'Nivel {n}', zor:'Difícil', zorTost:'⚠ ¡Nivel difícil! Usa la bandeja con cuidado', yeniTasVar:'✨ ¡Hay una ficha nueva en este nivel!',
+ gizliTanit:'¡Algunas fichas están <b>boca abajo</b>! Quita las fichas de encima y, cuando quede libre, se dará la vuelta sola.',
+ seritTanit:'¡Hay fichas en la <b>repisa deslizante</b> de abajo! Todas las fichas de la repisa están libres; deslízala y elige la que quieras.',
+ yeniOzellik:'¡Novedad!', anladim:'¡Entendido!', hosgeldin:'¡Bienvenido!', baslayalim:'¡Empecemos!', hadi:'¡A jugar!',
+ ogretici:'¡Soy <b>{ad}</b>! Toca una ficha para enviarla a la <b>bandeja</b> de arriba. Cuando <b>dos fichas</b> con el mismo dibujo se juntan en la bandeja, desaparecen las dos.<br><br>¡La bandeja solo tiene <b>4 huecos</b>! Si se llenan los 4 sin pareja, el nivel termina. Las fichas oscuras aún no se pueden tomar: no debe haber nada encima y el lado izquierdo o derecho debe estar libre.',
+ yeniDurak:'Próxima parada: <b>{sehir}</b>!', tasN:'{n} fichas',
+ tepsiDoldu:'¡Bandeja llena!', tepsiDolduM:'Oh, no… los 4 huecos están llenos y no hay pareja. Este nivel ha terminado… ¡pero tienes otra oportunidad!',
+ reklamGeri:'▶ Ver anuncio y devolver las fichas', tekrarOyna:'↻ Repetir nivel', bolumler:'☰ Niveles', yerineDondu:'¡Las fichas han vuelto, sigue!',
+ hamleYok:'¡No quedan movimientos!', hamleYokM:'No se puede tomar ninguna ficha. ¿Mezclamos?', karistirN:'🔀 Mezclar (quedan {n})',
+ reklamKar:'▶ Ver anuncio y mezclar gratis', bastan:'↻ Empezar de nuevo', karisti:'Fichas mezcladas',
+ ipucuAd:'Pista', karAd:'Mezcla', hakBitti:'Sin más usos de {tur}', hakBittiM:'¡Mira un anuncio corto y te doy 1 {tur} más!',
+ vazgec:'Cancelar', reklamIzle:'▶ Ver anuncio', artiBir:'+1 {tur}', ipucuYok:'Ahora no hay parejas libres, prueba a mezclar',
+ sampiyon:'¡Enhorabuena, campeón!', harika:'¡Genial!', sure:'Tiempo', puan:'Puntos', bonus:'bonus', yeniLig:'Nueva liga: {lig}!', ustLig:'¡Enhorabuena, has subido de liga!',
+ yeniTaslar:'Fichas que acabas de descubrir', albumSay:'Álbum: {a} / {b}', vay3:'¡Increíble, 3 estrellas! ',
+ hepsiBitti:'¡Has terminado los 400 niveles! ¡Hemos recorrido Türkiye de punta a punta!', sehirBitti:'¡{sehir} completada! Próxima parada: <b>{sonraki}</b>',
+ tekrar:'↻ Otra vez', sonraki:'Siguiente ▶', yeniTas:'✨ Ficha nueva: {ad}', kombo:'¡Combo x{n}!', bravo:'¡Bravo!',
+ a_kar:'Mezclar', a_ipucu:'Pista', a_geri:'Deshacer', a_don:'Atrás', a_ses:'Sonido'
+},
+fr:{
+ alt:'Ville après ville Türkiye • 400 niveaux', oyna:'▶ Jouer', devam:'▶ Continuer (Niveau {n})', sehirler:'🗺️ Villes', sehirlerB:'Villes',
+ lig:'Ligue {lig}', ligB:'Ligues et points', album:'📖 Album des tuiles {a}/{b}', albumB:'Album des tuiles', kardes:'Choisis ton hibou',
+ kardesNot:'Le frère ou la sœur choisi(e) t\'accompagne dans le jeu et apparaît sur le logo.', secildi:'Choisi', dil:'Langue',
+ kesfettin:'tuiles découvertes', albumIpucu:'De nouvelles tuiles apparaissent à chaque nouveau niveau. Associe une tuile une fois pour la découvrir.',
+ kat_yer:'Lieux historiques', kat_hayvan:'Animaux', kat_motif:'Motifs de kilim', kat_lezzet:'Saveurs', kat_sembol:'Culture',
+ k_Bilge:'Le grand frère. Il connaît tous les lieux historiques.', k_Fıstık:'La sœur joyeuse. Elle adore la cuisine et les coins du pays.', k_Minik:'La plus petite. Elle adore chanter.',
+ aralik:'Niveaux {a}–{b}', oncekiBitir:'Termine d\'abord la ville précédente !',
+ l0:'Bronze', l1:'Argent', l2:'Or', l3:'Platine', l4:'Diamant', l5:'Rubis',
+ puanX:'{p} points', ligeKaldi:'Encore {p} points pour la ligue {lig}', enYuksek:'Tu es dans la meilleure ligue !',
+ puanNasil:'Comment gagner des points : chaque paire vaut 10 points. Les paires rapides font des combos (x2, x3… x5). En fin de niveau, un bonus par étoile. Ton meilleur score de chaque niveau compte.<br><br>Le classement en ligne avec les autres joueurs arrive bientôt avec Google Play Jeux.',
+ reklamYok:'Aucune publicité pour le moment, réessaie plus tard', reklamHata:'Impossible d\'ouvrir la publicité', reklam:'Publicité', denemeReklam:'Publicité de test', reklamNot:'Les vraies publicités s\'affichent dans l\'application installée.',
+ bolum:'Niveau {n}', zor:'Difficile', zorTost:'⚠ Niveau difficile ! Utilise le plateau avec prudence', yeniTasVar:'✨ Une nouvelle tuile t\'attend dans ce niveau !',
+ gizliTanit:'Certaines tuiles sont <b>face cachée</b> ! Retire les tuiles du dessus : une fois libre, elle se retourne toute seule.',
+ seritTanit:'Il y a des tuiles sur l\'<b>étagère coulissante</b> en bas ! Toutes ses tuiles sont libres ; fais glisser et choisis celle que tu veux.',
+ yeniOzellik:'Nouveauté !', anladim:'Compris !', hosgeldin:'Bienvenue !', baslayalim:'C\'est parti !', hadi:'On joue !',
+ ogretici:'Je suis <b>{ad}</b> ! Touche une tuile pour l\'envoyer sur le <b>plateau</b> en haut. Quand <b>deux tuiles</b> identiques se retrouvent sur le plateau, elles disparaissent.<br><br>Le plateau n\'a que <b>4 places</b> ! Si les 4 se remplissent sans paire, le niveau est perdu. Les tuiles sombres sont bloquées : rien ne doit être posé dessus, et le côté gauche ou droit doit être libre.',
+ yeniDurak:'Prochaine étape : <b>{sehir}</b> !', tasN:'{n} tuiles',
+ tepsiDoldu:'Plateau plein !', tepsiDolduM:'Oh non… les 4 places sont prises et aucune paire. Ce niveau est terminé… mais tu as encore une chance !',
+ reklamGeri:'▶ Regarder une pub et reposer les tuiles', tekrarOyna:'↻ Rejouer le niveau', bolumler:'☰ Niveaux', yerineDondu:'Les tuiles sont revenues, continue !',
+ hamleYok:'Plus aucun coup !', hamleYokM:'Aucune tuile ne peut être prise. On mélange ?', karistirN:'🔀 Mélanger ({n} restants)',
+ reklamKar:'▶ Regarder une pub, mélange gratuit', bastan:'↻ Recommencer', karisti:'Tuiles mélangées',
+ ipucuAd:'Indice', karAd:'Mélange', hakBitti:'Plus de {tur}', hakBittiM:'Regarde une courte pub et je te donne 1 {tur} de plus !',
+ vazgec:'Annuler', reklamIzle:'▶ Regarder la pub', artiBir:'+1 {tur}', ipucuYok:'Aucune paire libre pour l\'instant, essaie de mélanger',
+ sampiyon:'Bravo, champion !', harika:'Super !', sure:'Temps', puan:'Points', bonus:'bonus', yeniLig:'Nouvelle ligue : {lig} !', ustLig:'Bravo, tu montes d\'une ligue',
+ yeniTaslar:'Tuiles découvertes', albumSay:'Album : {a} / {b}', vay3:'Incroyable, 3 étoiles ! ',
+ hepsiBitti:'Tu as terminé les 400 niveaux ! Nous avons parcouru toute la Türkiye !', sehirBitti:'{sehir} terminée ! Prochaine étape : <b>{sonraki}</b>',
+ tekrar:'↻ Encore', sonraki:'Suivant ▶', yeniTas:'✨ Nouvelle tuile : {ad}', kombo:'Combo x{n} !', bravo:'Bravo !',
+ a_kar:'Mélanger', a_ipucu:'Indice', a_geri:'Annuler', a_don:'Retour', a_ses:'Son'
+},
+ru:{
+ alt:'Город за городом: Турция • 400 уровней', oyna:'▶ Играть', devam:'▶ Продолжить (уровень {n})', sehirler:'🗺️ Города', sehirlerB:'Города',
+ lig:'Лига «{lig}»', ligB:'Лиги и очки', album:'📖 Альбом плиток {a}/{b}', albumB:'Альбом плиток', kardes:'Выбери совёнка',
+ kardesNot:'Выбранный совёнок играет вместе с тобой и появляется на логотипе игры.', secildi:'Выбран', dil:'Язык',
+ kesfettin:'плиток открыто', albumIpucu:'На новых уровнях появляются новые плитки. Чтобы открыть плитку, достаточно собрать её пару.',
+ kat_yer:'Исторические места', kat_hayvan:'Животные', kat_motif:'Узоры килима', kat_lezzet:'Вкусности', kat_sembol:'Культура',
+ k_Bilge:'Старший брат. Всё знает об исторических местах.', k_Fıstık:'Весёлая сестрёнка. Обожает еду и местные уголки.', k_Minik:'Самая младшая. Очень любит петь.',
+ aralik:'Уровни {a}–{b}', oncekiBitir:'Сначала пройди предыдущий город!',
+ l0:'Бронза', l1:'Серебро', l2:'Золото', l3:'Платина', l4:'Алмаз', l5:'Рубин',
+ puanX:'{p} очков', ligeKaldi:'До лиги «{lig}» осталось {p} очков', enYuksek:'Ты в высшей лиге!',
+ puanNasil:'Как получать очки: каждая пара — 10 очков. Быстрые пары дают комбо (x2, x3… x5). В конце уровня — бонус за каждую звезду. Засчитывается твой лучший результат на каждом уровне.<br><br>Онлайн-рейтинг с другими игроками скоро появится через Google Play Игры.',
+ reklamYok:'Сейчас рекламы нет, попробуй позже', reklamHata:'Не удалось открыть рекламу', reklam:'Реклама', denemeReklam:'Тестовая реклама', reklamNot:'Настоящая реклама показывается в установленном приложении.',
+ bolum:'Уровень {n}', zor:'Сложный', zorTost:'⚠ Сложный уровень! Используй поднос осторожно', yeniTasVar:'✨ На этом уровне есть новая плитка!',
+ gizliTanit:'Некоторые плитки лежат <b>рубашкой вверх</b>! Убери плитки сверху — когда плитка освободится, она сама перевернётся.',
+ seritTanit:'Внизу на <b>движущейся полке</b> есть плитки! Все плитки на полке свободны: листай и выбирай нужную.',
+ yeniOzellik:'Новинка!', anladim:'Понятно!', hosgeldin:'Добро пожаловать!', baslayalim:'Начнём!', hadi:'Играем!',
+ ogretici:'Я — <b>{ad}</b>! Нажми на плитку, и она отправится на <b>поднос</b> сверху. Когда на подносе встречаются <b>две одинаковые плитки</b>, они исчезают.<br><br>На подносе всего <b>4 места</b>! Если все 4 заполнятся без пары, уровень закончится. Тёмные плитки пока брать нельзя: сверху не должно быть плиток, а слева или справа должно быть свободно.',
+ yeniDurak:'Следующая остановка: <b>{sehir}</b>!', tasN:'плиток: {n}',
+ tepsiDoldu:'Поднос заполнен!', tepsiDolduM:'Ой… все 4 места заняты, а пары нет. Уровень окончен… но у тебя есть ещё один шанс!',
+ reklamGeri:'▶ Посмотреть рекламу и вернуть плитки', tekrarOyna:'↻ Переиграть уровень', bolumler:'☰ Уровни', yerineDondu:'Плитки вернулись, продолжаем!',
+ hamleYok:'Ходов больше нет!', hamleYokM:'Ни одну плитку нельзя взять. Перемешаем?', karistirN:'🔀 Перемешать (осталось {n})',
+ reklamKar:'▶ Посмотреть рекламу и перемешать бесплатно', bastan:'↻ Начать заново', karisti:'Плитки перемешаны',
+ ipucuAd:'Подсказка', karAd:'Перемешивание', hakBitti:'{tur}: попытки закончились', hakBittiM:'Посмотри короткую рекламу — и я дам тебе ещё одну попытку ({tur})!',
+ vazgec:'Отмена', reklamIzle:'▶ Смотреть рекламу', artiBir:'+1: {tur}', ipucuYok:'Сейчас нет свободной пары, попробуй перемешать',
+ sampiyon:'Поздравляем, чемпион!', harika:'Отлично!', sure:'Время', puan:'Очки', bonus:'бонус', yeniLig:'Новая лига: {lig}!', ustLig:'Поздравляем, ты перешёл в лигу выше',
+ yeniTaslar:'Новые открытые плитки', albumSay:'Альбом: {a} / {b}', vay3:'Ух ты, 3 звезды! ',
+ hepsiBitti:'Ты прошёл все 400 уровней! Мы объехали всю Турцию!', sehirBitti:'{sehir} пройден! Следующая остановка: <b>{sonraki}</b>',
+ tekrar:'↻ Ещё раз', sonraki:'Дальше ▶', yeniTas:'✨ Новая плитка: {ad}', kombo:'Комбо x{n}!', bravo:'Браво!',
+ a_kar:'Перемешать', a_ipucu:'Подсказка', a_geri:'Отменить', a_don:'Назад', a_ses:'Звук'
+}
+};
+let DIL='tr';
+function dilBelirle(kayitli){
+  if(kayitli && METIN[kayitli]) return kayitli;
+  const l=((navigator.languages&&navigator.languages[0])||navigator.language||'tr').slice(0,2).toLowerCase();
+  return METIN[l] ? l : (l==='tr' ? 'tr' : 'en');
+}
+function M(k, v){ let s=(METIN[DIL]&&METIN[DIL][k]) ?? METIN.tr[k] ?? k; if(v) for(const x in v) s=s.split('{'+x+'}').join(v[x]); return s; }
+const yerelSayi=n=>Number(n).toLocaleString({tr:'tr-TR',en:'en-US',de:'de-DE',es:'es-ES',fr:'fr-FR',ru:'ru-RU'}[DIL]||'en-US');
+
 // ÜÇ BAYKUŞ MAHJONG — oyun motoru (bölüm üretici, çözülebilir dağıtım, kurallar)
 // Koordinatlar yarım-taş birimindedir: bir taş [x,x+2) x [y,y+2) alanını kaplar.
 
@@ -1346,12 +1570,906 @@ function serbestCift(list){
 
 if(typeof module!=='undefined') module.exports={ zorluk, yeniTurler, acikTurSayisi, gizliOran, seritVar, tepsiVar, SEHIRLER, BOLUM_SAYISI, SEHIR_BASINA, bolumOlustur, isFree, karistir, serbestCift, tasSayisi, rngOf };
 
+// ÜÇ BAYKUŞ MAHJONG — taş adları, yer adları ve şehir bilgilerinin çevirileri
+const _sat=s=>Object.fromEntries(s.trim().split('\n').map(l=>{const i=l.indexOf('=');return [l.slice(0,i).trim(), l.slice(i+1).trim()];}));
+const TAS_AD = {
+en:_sat(`
+galata=Galata Tower
+kizkulesi=Maiden's Tower
+anitkabir=Anıtkabir
+peribacasi=Fairy Chimneys
+pamukkale=Pamukkale
+efes=Library of Celsus, Ephesus
+nemrut=Mount Nemrut
+saatkulesi=Izmir Clock Tower
+cami=Blue Mosque
+vankedisi=Van Cat
+kangal=Kangal Dog
+ankarakecisi=Angora Goat
+leylek=Stork
+marti=Seagull
+caretta=Loggerhead Turtle
+tilki=Fox
+sincap=Caucasian Squirrel
+yilkiati=Wild Horse
+elibelinde=Elibelinde Motif
+kocboynuzu=Ram's Horn Motif
+bereket=Abundance Motif
+selcukyildizi=Seljuk Star
+hayatagaci=Tree of Life
+cintemani=Çintemani Motif
+kurtagzi=Wolf's Mouth Motif
+suyolu=Water Path Motif
+muska=Amulet Motif
+cay=Turkish Tea
+kahve=Turkish Coffee
+simit=Simit
+lokum=Turkish Delight
+baklava=Baklava
+dondurma=Maraş Ice Cream
+nazar=Evil Eye Bead
+lale=Tulip
+cini=Tile Plate
+sumela=Sumela Monastery
+mevlana=Mevlana Mausoleum
+truvaati=Trojan Horse
+gobeklitepe=Göbeklitepe
+ishakpasa=Ishak Pasha Palace
+uzungol=Uzungöl Lake
+safranbolu=Safranbolu House
+mardinevleri=Mardin Stone Houses
+balikligol=Pool of Abraham
+zeugma=Zeugma Mosaic
+aspendos=Aspendos Theatre
+balonlar=Cappadocia Balloons
+rumelihisari=Rumeli Fortress
+dolmabahce=Dolmabahçe Palace
+bogazkoprusu=Bosphorus Bridge
+ani=Ruins of Ani
+kizilkule=Red Tower
+divrigi=Divriği Gate
+dikilitas=Obelisk
+yerebatan=Basilica Cistern
+oludeniz=Ölüdeniz
+hasankeyf=Hasankeyf
+agridagi=Mount Ararat
+kizkalesi=Maiden's Castle
+bodrumkalesi=Bodrum Castle
+ciftemindare=Twin Minaret Madrasa
+sultanhani=Sultanhanı Caravanserai
+bozayi=Brown Bear
+kurt=Anatolian Wolf
+vasak=Lynx
+ceylan=Anatolian Gazelle
+yunus=Dolphin
+hamsi=Anchovy
+flamingo=Flamingo
+kelaynak=Bald Ibis
+kartal=Steppe Eagle
+horoz=Denizli Rooster
+deve=Camel
+manda=Water Buffalo
+koc=Ram
+tavsan=Rabbit
+kirpi=Hedgehog
+kelebek=Butterfly
+ari=Honeybee
+ugurbocegi=Ladybird
+guvercin=Pigeon
+ahtapot=Octopus
+pelikan=Pelican
+gozmotif=Eye Motif
+pitrak=Burdock Motif
+sacbagi=Hair Ribbon Motif
+kupe=Earring Motif
+bukagi=Fetter Motif
+yengec=Crab Motif
+akrep=Scorpion Motif
+kusmotif=Bird Motif
+cengel=Hook Motif
+ejder=Dragon Motif
+yildiz6=Six-Pointed Star Motif
+semse=Sun Motif
+rumi=Rumi Motif
+hatayi=Hatayi Flower
+karanfil=Carnation Motif
+servi=Cypress Motif
+nar=Pomegranate Motif
+ebru=Marbling Art
+gecme=Interlace Motif
+carkifelek=Passionflower Motif
+zencerek=Chain Motif
+doner=Döner
+lahmacun=Lahmacun
+pide=Pide
+manti=Turkish Dumplings
+sis=Shish Kebab
+kunefe=Künefe
+sutlac=Baked Rice Pudding
+gozleme=Gözleme
+menemen=Menemen
+kumpir=Kumpir
+midye=Stuffed Mussels
+ayran=Ayran
+salgam=Şalgam Juice
+boza=Boza
+salep=Salep
+pismaniye=Pişmaniye
+kestane=Candied Chestnut
+lokma=Lokma
+pogaca=Poğaça
+kaymakbal=Clotted Cream & Honey
+zeytin=Olive
+incir=Fig
+findik=Hazelnut
+kiraz=Cherry
+tavla=Backgammon
+baglama=Bağlama
+ney=Ney Flute
+davul=Drum
+semaver=Samovar
+caydanlik=Double Teapot
+karagoz=Karagöz Puppet
+fes=Fez
+hali=Hand-woven Carpet
+ibrik=Ewer
+cezve=Coffee Pot
+hamamtasi=Hammam Bowl
+ceyizsandigi=Dowry Chest
+oya=Needle Lace
+kandil=Oil Lamp`),
+de:_sat(`
+galata=Galataturm
+kizkulesi=Leanderturm
+anitkabir=Anıtkabir
+peribacasi=Feenkamine
+pamukkale=Pamukkale
+efes=Celsus-Bibliothek, Ephesos
+nemrut=Nemrut Dağı
+saatkulesi=Uhrturm von Izmir
+cami=Blaue Moschee
+vankedisi=Van-Katze
+kangal=Kangal-Hund
+ankarakecisi=Angoraziege
+leylek=Storch
+marti=Möwe
+caretta=Unechte Karettschildkröte
+tilki=Fuchs
+sincap=Kaukasisches Eichhörnchen
+yilkiati=Wildpferd
+elibelinde=Elibelinde-Motiv
+kocboynuzu=Widderhorn-Motiv
+bereket=Fülle-Motiv
+selcukyildizi=Seldschukenstern
+hayatagaci=Lebensbaum
+cintemani=Çintemani-Motiv
+kurtagzi=Wolfsmaul-Motiv
+suyolu=Wasserlauf-Motiv
+muska=Amulett-Motiv
+cay=Türkischer Tee
+kahve=Türkischer Kaffee
+simit=Simit
+lokum=Lokum
+baklava=Baklava
+dondurma=Maraş-Eis
+nazar=Nazar-Amulett
+lale=Tulpe
+cini=Fliesenteller
+sumela=Kloster Sumela
+mevlana=Mevlana-Mausoleum
+truvaati=Trojanisches Pferd
+gobeklitepe=Göbeklitepe
+ishakpasa=İshak-Pascha-Palast
+uzungol=Uzungöl-See
+safranbolu=Safranbolu-Haus
+mardinevleri=Steinhäuser von Mardin
+balikligol=Fischteich Balıklıgöl
+zeugma=Zeugma-Mosaik
+aspendos=Theater von Aspendos
+balonlar=Ballons über Kappadokien
+rumelihisari=Rumeli Hisarı
+dolmabahce=Dolmabahçe-Palast
+bogazkoprusu=Bosporus-Brücke
+ani=Ruinen von Ani
+kizilkule=Roter Turm
+divrigi=Portal von Divriği
+dikilitas=Obelisk
+yerebatan=Yerebatan-Zisterne
+oludeniz=Ölüdeniz
+hasankeyf=Hasankeyf
+agridagi=Ararat
+kizkalesi=Mädchenburg
+bodrumkalesi=Burg von Bodrum
+ciftemindare=Doppelminarett-Medrese
+sultanhani=Karawanserei Sultanhanı
+bozayi=Braunbär
+kurt=Anatolischer Wolf
+vasak=Luchs
+ceylan=Anatolische Gazelle
+yunus=Delfin
+hamsi=Sardelle
+flamingo=Flamingo
+kelaynak=Waldrapp
+kartal=Steppenadler
+horoz=Denizli-Hahn
+deve=Kamel
+manda=Wasserbüffel
+koc=Widder
+tavsan=Hase
+kirpi=Igel
+kelebek=Schmetterling
+ari=Honigbiene
+ugurbocegi=Marienkäfer
+guvercin=Taube
+ahtapot=Krake
+pelikan=Pelikan
+gozmotif=Augen-Motiv
+pitrak=Klette-Motiv
+sacbagi=Haarband-Motiv
+kupe=Ohrring-Motiv
+bukagi=Fessel-Motiv
+yengec=Krebs-Motiv
+akrep=Skorpion-Motiv
+kusmotif=Vogel-Motiv
+cengel=Haken-Motiv
+ejder=Drachen-Motiv
+yildiz6=Sechsstern-Motiv
+semse=Sonnen-Motiv
+rumi=Rumi-Motiv
+hatayi=Hatayi-Blume
+karanfil=Nelken-Motiv
+servi=Zypressen-Motiv
+nar=Granatapfel-Motiv
+ebru=Marmorierkunst
+gecme=Flecht-Motiv
+carkifelek=Passionsblumen-Motiv
+zencerek=Ketten-Motiv
+doner=Döner
+lahmacun=Lahmacun
+pide=Pide
+manti=Mantı (Teigtaschen)
+sis=Schaschlik-Kebab
+kunefe=Künefe
+sutlac=Ofen-Milchreis
+gozleme=Gözleme
+menemen=Menemen
+kumpir=Kumpir
+midye=Gefüllte Muscheln
+ayran=Ayran
+salgam=Şalgam-Saft
+boza=Boza
+salep=Salep
+pismaniye=Pişmaniye
+kestane=Kandierte Kastanie
+lokma=Lokma
+pogaca=Poğaça
+kaymakbal=Kaymak mit Honig
+zeytin=Olive
+incir=Feige
+findik=Haselnuss
+kiraz=Kirsche
+tavla=Backgammon
+baglama=Bağlama
+ney=Ney-Flöte
+davul=Trommel
+semaver=Samowar
+caydanlik=Teekanne
+karagoz=Karagöz-Figur
+fes=Fes
+hali=Handgeknüpfter Teppich
+ibrik=Wasserkanne
+cezve=Mokkakanne
+hamamtasi=Hamam-Schale
+ceyizsandigi=Aussteuertruhe
+oya=Nadelspitze
+kandil=Öllampe`),
+es:_sat(`
+galata=Torre de Gálata
+kizkulesi=Torre de la Doncella
+anitkabir=Anıtkabir
+peribacasi=Chimeneas de hadas
+pamukkale=Pamukkale
+efes=Biblioteca de Celso, Éfeso
+nemrut=Monte Nemrut
+saatkulesi=Torre del Reloj de Esmirna
+cami=Mezquita Azul
+vankedisi=Gato de Van
+kangal=Perro Kangal
+ankarakecisi=Cabra de Angora
+leylek=Cigüeña
+marti=Gaviota
+caretta=Tortuga boba
+tilki=Zorro
+sincap=Ardilla del Cáucaso
+yilkiati=Caballo salvaje
+elibelinde=Motivo Elibelinde
+kocboynuzu=Motivo cuerno de carnero
+bereket=Motivo de abundancia
+selcukyildizi=Estrella selyúcida
+hayatagaci=Árbol de la vida
+cintemani=Motivo Çintemani
+kurtagzi=Motivo boca de lobo
+suyolu=Motivo camino de agua
+muska=Motivo amuleto
+cay=Té turco
+kahve=Café turco
+simit=Simit
+lokum=Delicia turca
+baklava=Baklava
+dondurma=Helado de Maraş
+nazar=Ojo turco
+lale=Tulipán
+cini=Plato de azulejo
+sumela=Monasterio de Sumela
+mevlana=Mausoleo de Mevlana
+truvaati=Caballo de Troya
+gobeklitepe=Göbeklitepe
+ishakpasa=Palacio de Ishak Pasha
+uzungol=Lago Uzungöl
+safranbolu=Casa de Safranbolu
+mardinevleri=Casas de piedra de Mardin
+balikligol=Estanque de los peces
+zeugma=Mosaico de Zeugma
+aspendos=Teatro de Aspendos
+balonlar=Globos de Capadocia
+rumelihisari=Fortaleza de Rumelia
+dolmabahce=Palacio de Dolmabahçe
+bogazkoprusu=Puente del Bósforo
+ani=Ruinas de Ani
+kizilkule=Torre Roja
+divrigi=Portada de Divriği
+dikilitas=Obelisco
+yerebatan=Cisterna Basílica
+oludeniz=Ölüdeniz
+hasankeyf=Hasankeyf
+agridagi=Monte Ararat
+kizkalesi=Castillo de la Doncella
+bodrumkalesi=Castillo de Bodrum
+ciftemindare=Madrasa de los dos minaretes
+sultanhani=Caravasar de Sultanhanı
+bozayi=Oso pardo
+kurt=Lobo de Anatolia
+vasak=Lince
+ceylan=Gacela de Anatolia
+yunus=Delfín
+hamsi=Anchoa
+flamingo=Flamenco
+kelaynak=Ibis eremita
+kartal=Águila esteparia
+horoz=Gallo de Denizli
+deve=Camello
+manda=Búfalo de agua
+koc=Carnero
+tavsan=Conejo
+kirpi=Erizo
+kelebek=Mariposa
+ari=Abeja
+ugurbocegi=Mariquita
+guvercin=Paloma
+ahtapot=Pulpo
+pelikan=Pelícano
+gozmotif=Motivo ojo
+pitrak=Motivo cardo
+sacbagi=Motivo cinta de pelo
+kupe=Motivo pendiente
+bukagi=Motivo grillete
+yengec=Motivo cangrejo
+akrep=Motivo escorpión
+kusmotif=Motivo pájaro
+cengel=Motivo gancho
+ejder=Motivo dragón
+yildiz6=Motivo estrella de seis puntas
+semse=Motivo sol
+rumi=Motivo Rumi
+hatayi=Flor Hatayi
+karanfil=Motivo clavel
+servi=Motivo ciprés
+nar=Motivo granada
+ebru=Arte del marmolado
+gecme=Motivo entrelazado
+carkifelek=Motivo pasionaria
+zencerek=Motivo cadena
+doner=Döner
+lahmacun=Lahmacun
+pide=Pide
+manti=Mantı
+sis=Brocheta de kebab
+kunefe=Künefe
+sutlac=Arroz con leche al horno
+gozleme=Gözleme
+menemen=Menemen
+kumpir=Kumpir
+midye=Mejillones rellenos
+ayran=Ayran
+salgam=Zumo de şalgam
+boza=Boza
+salep=Salep
+pismaniye=Pişmaniye
+kestane=Castaña confitada
+lokma=Lokma
+pogaca=Poğaça
+kaymakbal=Kaymak con miel
+zeytin=Aceituna
+incir=Higo
+findik=Avellana
+kiraz=Cereza
+tavla=Backgammon
+baglama=Bağlama
+ney=Flauta ney
+davul=Tambor
+semaver=Samovar
+caydanlik=Tetera doble
+karagoz=Títere Karagöz
+fes=Fez
+hali=Alfombra tejida a mano
+ibrik=Jarra
+cezve=Cafetera turca
+hamamtasi=Cuenco de hammam
+ceyizsandigi=Arcón del ajuar
+oya=Encaje de aguja
+kandil=Lámpara de aceite`),
+fr:_sat(`
+galata=Tour de Galata
+kizkulesi=Tour de Léandre
+anitkabir=Anıtkabir
+peribacasi=Cheminées de fées
+pamukkale=Pamukkale
+efes=Bibliothèque de Celsus, Éphèse
+nemrut=Mont Nemrut
+saatkulesi=Tour de l'Horloge d'Izmir
+cami=Mosquée bleue
+vankedisi=Chat de Van
+kangal=Chien Kangal
+ankarakecisi=Chèvre angora
+leylek=Cigogne
+marti=Mouette
+caretta=Tortue caouanne
+tilki=Renard
+sincap=Écureuil du Caucase
+yilkiati=Cheval sauvage
+elibelinde=Motif Elibelinde
+kocboynuzu=Motif corne de bélier
+bereket=Motif d'abondance
+selcukyildizi=Étoile seldjoukide
+hayatagaci=Arbre de vie
+cintemani=Motif Çintemani
+kurtagzi=Motif gueule de loup
+suyolu=Motif chemin d'eau
+muska=Motif amulette
+cay=Thé turc
+kahve=Café turc
+simit=Simit
+lokum=Loukoum
+baklava=Baklava
+dondurma=Glace de Maraş
+nazar=Œil de Nazar
+lale=Tulipe
+cini=Assiette en céramique
+sumela=Monastère de Sumela
+mevlana=Mausolée de Mevlana
+truvaati=Cheval de Troie
+gobeklitepe=Göbeklitepe
+ishakpasa=Palais d'Ishak Pacha
+uzungol=Lac Uzungöl
+safranbolu=Maison de Safranbolu
+mardinevleri=Maisons de pierre de Mardin
+balikligol=Bassin aux poissons
+zeugma=Mosaïque de Zeugma
+aspendos=Théâtre d'Aspendos
+balonlar=Montgolfières de Cappadoce
+rumelihisari=Forteresse de Roumélie
+dolmabahce=Palais de Dolmabahçe
+bogazkoprusu=Pont du Bosphore
+ani=Ruines d'Ani
+kizilkule=Tour Rouge
+divrigi=Portail de Divriği
+dikilitas=Obélisque
+yerebatan=Citerne Basilique
+oludeniz=Ölüdeniz
+hasankeyf=Hasankeyf
+agridagi=Mont Ararat
+kizkalesi=Château de la Jeune Fille
+bodrumkalesi=Château de Bodrum
+ciftemindare=Médersa aux deux minarets
+sultanhani=Caravansérail de Sultanhanı
+bozayi=Ours brun
+kurt=Loup d'Anatolie
+vasak=Lynx
+ceylan=Gazelle d'Anatolie
+yunus=Dauphin
+hamsi=Anchois
+flamingo=Flamant rose
+kelaynak=Ibis chauve
+kartal=Aigle des steppes
+horoz=Coq de Denizli
+deve=Chameau
+manda=Buffle d'eau
+koc=Bélier
+tavsan=Lapin
+kirpi=Hérisson
+kelebek=Papillon
+ari=Abeille
+ugurbocegi=Coccinelle
+guvercin=Pigeon
+ahtapot=Pieuvre
+pelikan=Pélican
+gozmotif=Motif œil
+pitrak=Motif bardane
+sacbagi=Motif ruban
+kupe=Motif boucle d'oreille
+bukagi=Motif entrave
+yengec=Motif crabe
+akrep=Motif scorpion
+kusmotif=Motif oiseau
+cengel=Motif crochet
+ejder=Motif dragon
+yildiz6=Motif étoile à six branches
+semse=Motif soleil
+rumi=Motif Rumi
+hatayi=Fleur Hatayi
+karanfil=Motif œillet
+servi=Motif cyprès
+nar=Motif grenade
+ebru=Art du papier marbré
+gecme=Motif entrelacs
+carkifelek=Motif passiflore
+zencerek=Motif chaîne
+doner=Döner
+lahmacun=Lahmacun
+pide=Pide
+manti=Mantı
+sis=Brochette kebab
+kunefe=Künefe
+sutlac=Riz au lait au four
+gozleme=Gözleme
+menemen=Menemen
+kumpir=Kumpir
+midye=Moules farcies
+ayran=Ayran
+salgam=Jus de şalgam
+boza=Boza
+salep=Salep
+pismaniye=Pişmaniye
+kestane=Marron glacé
+lokma=Lokma
+pogaca=Poğaça
+kaymakbal=Kaymak et miel
+zeytin=Olive
+incir=Figue
+findik=Noisette
+kiraz=Cerise
+tavla=Backgammon
+baglama=Bağlama
+ney=Flûte ney
+davul=Tambour
+semaver=Samovar
+caydanlik=Théière double
+karagoz=Marionnette Karagöz
+fes=Fez
+hali=Tapis tissé main
+ibrik=Aiguière
+cezve=Cafetière turque
+hamamtasi=Bol de hammam
+ceyizsandigi=Coffre de trousseau
+oya=Dentelle à l'aiguille
+kandil=Lampe à huile`),
+ru:_sat(`
+galata=Галатская башня
+kizkulesi=Девичья башня
+anitkabir=Аныткабир
+peribacasi=Каменные грибы
+pamukkale=Памуккале
+efes=Библиотека Цельса, Эфес
+nemrut=Гора Немрут
+saatkulesi=Часовая башня Измира
+cami=Голубая мечеть
+vankedisi=Ванская кошка
+kangal=Кангал
+ankarakecisi=Ангорская коза
+leylek=Аист
+marti=Чайка
+caretta=Морская черепаха
+tilki=Лиса
+sincap=Кавказская белка
+yilkiati=Дикая лошадь
+elibelinde=Узор «Элибелинде»
+kocboynuzu=Узор «Бараний рог»
+bereket=Узор изобилия
+selcukyildizi=Сельджукская звезда
+hayatagaci=Древо жизни
+cintemani=Узор «Чинтемани»
+kurtagzi=Узор «Волчья пасть»
+suyolu=Узор «Водный путь»
+muska=Узор-амулет
+cay=Турецкий чай
+kahve=Турецкий кофе
+simit=Симит
+lokum=Рахат-лукум
+baklava=Пахлава
+dondurma=Мараш-мороженое
+nazar=Назар
+lale=Тюльпан
+cini=Изразцовая тарелка
+sumela=Монастырь Сумела
+mevlana=Мавзолей Мевланы
+truvaati=Троянский конь
+gobeklitepe=Гёбекли-Тепе
+ishakpasa=Дворец Исхак-паши
+uzungol=Озеро Узунгёль
+safranbolu=Дом в Сафранболу
+mardinevleri=Каменные дома Мардина
+balikligol=Рыбный пруд
+zeugma=Мозаика Зевгмы
+aspendos=Театр Аспендоса
+balonlar=Шары Каппадокии
+rumelihisari=Румелихисар
+dolmabahce=Дворец Долмабахче
+bogazkoprusu=Босфорский мост
+ani=Руины Ани
+kizilkule=Красная башня
+divrigi=Портал Дивриги
+dikilitas=Обелиск
+yerebatan=Цистерна Базилика
+oludeniz=Олюдениз
+hasankeyf=Хасанкейф
+agridagi=Гора Арарат
+kizkalesi=Девичий замок
+bodrumkalesi=Бодрумская крепость
+ciftemindare=Медресе с двумя минаретами
+sultanhani=Караван-сарай Султанханы
+bozayi=Бурый медведь
+kurt=Анатолийский волк
+vasak=Рысь
+ceylan=Анатолийская газель
+yunus=Дельфин
+hamsi=Хамса
+flamingo=Фламинго
+kelaynak=Лысый ибис
+kartal=Степной орёл
+horoz=Денизлийский петух
+deve=Верблюд
+manda=Буйвол
+koc=Баран
+tavsan=Кролик
+kirpi=Ёж
+kelebek=Бабочка
+ari=Пчела
+ugurbocegi=Божья коровка
+guvercin=Голубь
+ahtapot=Осьминог
+pelikan=Пеликан
+gozmotif=Узор «Глаз»
+pitrak=Узор «Репейник»
+sacbagi=Узор «Лента»
+kupe=Узор «Серьга»
+bukagi=Узор «Путы»
+yengec=Узор «Краб»
+akrep=Узор «Скорпион»
+kusmotif=Узор «Птица»
+cengel=Узор «Крюк»
+ejder=Узор «Дракон»
+yildiz6=Шестиконечная звезда
+semse=Узор «Солнце»
+rumi=Узор «Руми»
+hatayi=Цветок хатаи
+karanfil=Узор «Гвоздика»
+servi=Узор «Кипарис»
+nar=Узор «Гранат»
+ebru=Эбру
+gecme=Узор «Плетёнка»
+carkifelek=Узор «Пассифлора»
+zencerek=Узор «Цепочка»
+doner=Дёнер
+lahmacun=Лахмаджун
+pide=Пиде
+manti=Манты
+sis=Шиш-кебаб
+kunefe=Кюнефе
+sutlac=Запечённый рисовый пудинг
+gozleme=Гёзлеме
+menemen=Менемен
+kumpir=Кумпир
+midye=Фаршированные мидии
+ayran=Айран
+salgam=Шальгам
+boza=Боза
+salep=Салеп
+pismaniye=Пишмание
+kestane=Каштан в сиропе
+lokma=Локма
+pogaca=Погача
+kaymakbal=Каймак с мёдом
+zeytin=Оливка
+incir=Инжир
+findik=Фундук
+kiraz=Черешня
+tavla=Нарды
+baglama=Баглама
+ney=Флейта ней
+davul=Барабан
+semaver=Самовар
+caydanlik=Двойной чайник
+karagoz=Кукла Карагёз
+fes=Феска
+hali=Ручной ковёр
+ibrik=Кувшин
+cezve=Джезва
+hamamtasi=Банная чаша
+ceyizsandigi=Сундук с приданым
+oya=Игольное кружево
+kandil=Масляная лампа`)
+};
+const YER_AD = {
+en:{'İstanbul':'Istanbul','İzmir':'Izmir','Kapadokya':'Cappadocia','Karadeniz':'Black Sea','Afyon':'Afyon'},
+de:{'İstanbul':'Istanbul','İzmir':'Izmir','Kapadokya':'Kappadokien','Karadeniz':'Schwarzes Meer'},
+es:{'İstanbul':'Estambul','İzmir':'Esmirna','Kapadokya':'Capadocia','Karadeniz':'Mar Negro','Edirne':'Edirne'},
+fr:{'İstanbul':'Istanbul','İzmir':'Izmir','Kapadokya':'Cappadoce','Karadeniz':'Mer Noire'},
+ru:_sat(`
+İstanbul=Стамбул
+Kapadokya=Каппадокия
+Antalya=Анталья
+Ankara=Анкара
+İzmir=Измир
+Denizli=Денизли
+Konya=Конья
+Bursa=Бурса
+Trabzon=Трабзон
+Rize=Ризе
+Mardin=Мардин
+Şanlıurfa=Шанлыурфа
+Gaziantep=Газиантеп
+Adıyaman=Адыяман
+Van=Ван
+Kahramanmaraş=Кахраманмараш
+Sivas=Сивас
+Edirne=Эдирне
+Çanakkale=Чанаккале
+Muğla=Мугла
+Adana=Адана
+Afyon=Афьон
+Aksaray=Аксарай
+Aydın=Айдын
+Ayvalık=Айвалык
+Ağrı=Агры
+Batman=Батман
+Erzurum=Эрзурум
+Giresun=Гиресун
+Hatay=Хатай
+Karabük=Карабюк
+Karadeniz=Чёрное море
+Kars=Карс
+Kayseri=Кайсери
+Kocaeli=Коджаэли
+Kütahya=Кютахья
+Mersin=Мерсин
+Nevşehir=Невшехир`)
+};
+const SEHIR_BILGI = {
+en:[
+ ['Istanbul is a city that lies on two continents, Europe and Asia.','The Galata Tower is one of Istanbul\'s oldest towers; you can see the whole city from the top.','The Maiden\'s Tower stands on a tiny islet in the Bosphorus.'],
+ ['The fairy chimneys formed as rocks made of volcanic ash were worn away by wind and rain.','In Cappadocia the morning sky fills with hot-air balloons.','Cappadocia\'s wild horses are called "yılkı" horses.'],
+ ['Loggerhead turtles lay their eggs on the beaches of Antalya.','Antalya is one of the sunniest cities in Türkiye.'],
+ ['Ankara is the capital of the Republic of Türkiye.','The soft wool of the Angora goat is called mohair.','Anıtkabir is the mausoleum of Atatürk.'],
+ ['The Izmir Clock Tower was built in Konak Square in 1901.','The Library of Celsus in ancient Ephesus is thousands of years old.'],
+ ['Pamukkale\'s snow-white terraces were formed by flowing, mineral-rich hot springs.','The Denizli rooster is famous for its long crow.'],
+ ['Konya was one of the capitals of the Seljuk state.','The green dome of the Mevlana Museum is in Konya.'],
+ ['Bursa was one of the first capitals of the Ottoman state.','Uludağ, a mountain known for winter sports, is in Bursa.'],
+ ['Sumela Monastery in Trabzon is built into the side of a steep cliff.','Uzungöl is a fairy-tale lake among the mountains.'],
+ ['Most of Türkiye\'s tea is grown in Rize.','Rize\'s green slopes are covered with tea gardens.'],
+ ['Mardin\'s houses are built from honey-coloured cut stone.','From Mardin you can see the Mesopotamian plain stretching away.'],
+ ['Göbeklitepe is one of the oldest known temple sites in the world.','The fish of Balıklıgöl are the symbol of Şanlıurfa.'],
+ ['Gaziantep is famous for its baklava and pistachios.','The "Gypsy Girl" mosaic in the Zeugma Mosaic Museum is very famous.'],
+ ['The giant stone heads on Mount Nemrut have stood there for more than 2,000 years.','People set out at night to watch the sunrise on Mount Nemrut.'],
+ ['Van cats often have eyes of two different colours: one blue, one amber.','Lake Van is the largest lake in Türkiye.'],
+ ['Maraş ice cream is made with salep and goat\'s milk, so it stretches.','Ice cream makers prepare it by pounding it with a long paddle.'],
+ ['Kangal dogs are named after the Kangal district of Sivas.','The Great Mosque of Divriği in Sivas is a UNESCO World Heritage Site.'],
+ ['The Selimiye Mosque in Edirne was built by the architect Sinan.','The Kırkpınar oil-wrestling festival is held in Edirne every year.'],
+ ['Ancient Troy is in Çanakkale; the city has a huge wooden horse.','The Dardanelles connect the Sea of Marmara with the Aegean Sea.'],
+ ['İztuzu Beach in Dalyan is a nesting site for loggerhead turtles.','Muğla\'s bays are known for their deep-blue sea and white houses.']
+],
+de:[
+ ['Istanbul liegt auf zwei Kontinenten: in Europa und in Asien.','Der Galataturm ist einer der ältesten Türme Istanbuls; von oben sieht man die ganze Stadt.','Der Leanderturm steht auf einer winzigen Insel im Bosporus.'],
+ ['Die Feenkamine entstanden, als Wind und Regen Felsen aus Vulkanasche abtrugen.','Morgens füllt sich der Himmel über Kappadokien mit Heißluftballons.','Die Wildpferde Kappadokiens heißen „Yılkı-Pferde".'],
+ ['Unechte Karettschildkröten legen ihre Eier an den Stränden von Antalya ab.','Antalya ist eine der sonnigsten Städte der Türkei.'],
+ ['Ankara ist die Hauptstadt der Republik Türkei.','Die weiche Wolle der Angoraziege heißt Mohair.','Anıtkabir ist das Mausoleum Atatürks.'],
+ ['Der Uhrturm von Izmir wurde 1901 auf dem Konak-Platz errichtet.','Die Celsus-Bibliothek im antiken Ephesos ist Jahrtausende alt.'],
+ ['Die schneeweißen Terrassen von Pamukkale entstanden durch kalkhaltige heiße Quellen.','Der Denizli-Hahn ist für sein langes Krähen berühmt.'],
+ ['Konya war eine der Hauptstädte des Seldschukenreichs.','Die grüne Kuppel des Mevlana-Museums steht in Konya.'],
+ ['Bursa war eine der ersten Hauptstädte des Osmanischen Reiches.','Der Uludağ, ein bekanntes Wintersportgebiet, liegt bei Bursa.'],
+ ['Das Kloster Sumela in Trabzon klebt an einer steilen Felswand.','Uzungöl ist ein märchenhafter See zwischen den Bergen.'],
+ ['Der meiste Tee der Türkei wächst in Rize.','Die grünen Hänge von Rize sind mit Teegärten bedeckt.'],
+ ['Die Häuser von Mardin sind aus honigfarbenem Haustein gebaut.','Von Mardin aus blickt man über die weite Ebene Mesopotamiens.'],
+ ['Göbeklitepe ist eine der ältesten bekannten Tempelanlagen der Welt.','Die Fische des Balıklıgöl sind das Wahrzeichen von Şanlıurfa.'],
+ ['Gaziantep ist berühmt für Baklava und Pistazien.','Das Mosaik „Zigeunermädchen" im Zeugma-Mosaikmuseum ist sehr berühmt.'],
+ ['Die riesigen Steinköpfe auf dem Nemrut Dağı stehen dort seit über 2000 Jahren.','Um den Sonnenaufgang auf dem Nemrut zu sehen, brechen die Leute nachts auf.'],
+ ['Van-Katzen haben oft zwei verschiedenfarbige Augen: eines blau, eines bernsteinfarben.','Der Vansee ist der größte See der Türkei.'],
+ ['Maraş-Eis wird mit Salep und Ziegenmilch gemacht, deshalb ist es so dehnbar.','Eismacher schlagen das Eis mit einem langen Stab, um es zuzubereiten.'],
+ ['Kangal-Hunde sind nach dem Bezirk Kangal in Sivas benannt.','Die Große Moschee von Divriği in Sivas gehört zum UNESCO-Welterbe.'],
+ ['Die Selimiye-Moschee in Edirne baute der Architekt Sinan.','Das Ölringen von Kırkpınar findet jedes Jahr in Edirne statt.'],
+ ['Das antike Troja liegt bei Çanakkale; in der Stadt steht ein riesiges Holzpferd.','Die Dardanellen verbinden das Marmarameer mit der Ägäis.'],
+ ['Der İztuzu-Strand bei Dalyan ist ein Nistplatz der Unechten Karettschildkröte.','Die Buchten von Muğla sind für tiefblaues Meer und weiße Häuser bekannt.']
+],
+es:[
+ ['Estambul es una ciudad que está en dos continentes: Europa y Asia.','La Torre de Gálata es una de las torres más antiguas de Estambul; desde arriba se ve toda la ciudad.','La Torre de la Doncella se alza sobre un islote del Bósforo.'],
+ ['Las chimeneas de hadas se formaron cuando el viento y la lluvia desgastaron rocas de ceniza volcánica.','Por las mañanas, el cielo de Capadocia se llena de globos aerostáticos.','A los caballos salvajes de Capadocia se les llama caballos «yılkı».'],
+ ['Las tortugas bobas ponen sus huevos en las playas de Antalya.','Antalya es una de las ciudades más soleadas de Türkiye.'],
+ ['Ankara es la capital de la República de Türkiye.','La lana suave de la cabra de Angora se llama mohair.','Anıtkabir es el mausoleo de Atatürk.'],
+ ['La Torre del Reloj de Esmirna se construyó en la plaza Konak en 1901.','La Biblioteca de Celso, en la antigua Éfeso, tiene miles de años.'],
+ ['Las terrazas blancas de Pamukkale se formaron con aguas termales ricas en cal.','El gallo de Denizli es famoso por su largo canto.'],
+ ['Konya fue una de las capitales del Estado selyúcida.','La cúpula verde del Museo de Mevlana está en Konya.'],
+ ['Bursa fue una de las primeras capitales del Imperio otomano.','Uludağ, una montaña famosa por los deportes de invierno, está en Bursa.'],
+ ['El monasterio de Sumela, en Trabzon, está construido en la ladera de un acantilado.','Uzungöl es un lago de cuento entre montañas.'],
+ ['La mayor parte del té de Türkiye se cultiva en Rize.','Las verdes laderas de Rize están cubiertas de plantaciones de té.'],
+ ['Las casas de Mardin se construyen con piedra tallada color miel.','Desde Mardin se ve extenderse la llanura de Mesopotamia.'],
+ ['Göbeklitepe es uno de los templos más antiguos conocidos del mundo.','Los peces de Balıklıgöl son el símbolo de Şanlıurfa.'],
+ ['Gaziantep es famosa por su baklava y sus pistachos.','El mosaico de la «Niña gitana» del Museo de Zeugma es muy famoso.'],
+ ['Las enormes cabezas de piedra del monte Nemrut llevan allí más de 2000 años.','La gente sale de noche para ver el amanecer en el monte Nemrut.'],
+ ['Los gatos de Van suelen tener los ojos de distinto color: uno azul y otro ámbar.','El lago Van es el lago más grande de Türkiye.'],
+ ['El helado de Maraş se hace con salep y leche de cabra, por eso se estira.','Los heladeros lo preparan golpeándolo con una larga pala.'],
+ ['Los perros Kangal deben su nombre al distrito de Kangal, en Sivas.','La Gran Mezquita de Divriği, en Sivas, es Patrimonio de la Humanidad de la UNESCO.'],
+ ['La Mezquita Selimiye de Edirne la construyó el arquitecto Sinan.','Cada año se celebra en Edirne la lucha en aceite de Kırkpınar.'],
+ ['La antigua Troya está en Çanakkale; en la ciudad hay un enorme caballo de madera.','El estrecho de los Dardanelos une el mar de Mármara con el mar Egeo.'],
+ ['La playa de İztuzu, en Dalyan, es lugar de anidación de tortugas bobas.','Las calas de Muğla son conocidas por su mar azul intenso y sus casas blancas.']
+],
+fr:[
+ ['Istanbul est une ville située sur deux continents, l\'Europe et l\'Asie.','La tour de Galata est l\'une des plus anciennes tours d\'Istanbul ; de son sommet, on voit toute la ville.','La tour de Léandre se dresse sur un îlot du Bosphore.'],
+ ['Les cheminées de fées se sont formées quand le vent et la pluie ont usé des roches de cendre volcanique.','Le matin, le ciel de Cappadoce se remplit de montgolfières.','Les chevaux sauvages de Cappadoce s\'appellent chevaux « yılkı ».'],
+ ['Les tortues caouannes pondent leurs œufs sur les plages d\'Antalya.','Antalya est l\'une des villes les plus ensoleillées de Türkiye.'],
+ ['Ankara est la capitale de la République de Türkiye.','La laine douce de la chèvre angora s\'appelle le mohair.','Anıtkabir est le mausolée d\'Atatürk.'],
+ ['La tour de l\'Horloge d\'Izmir a été construite sur la place Konak en 1901.','La bibliothèque de Celsus, dans l\'antique Éphèse, a des milliers d\'années.'],
+ ['Les terrasses blanches de Pamukkale ont été formées par des sources chaudes calcaires.','Le coq de Denizli est célèbre pour son long chant.'],
+ ['Konya fut l\'une des capitales de l\'État seldjoukide.','Le dôme vert du musée de Mevlana se trouve à Konya.'],
+ ['Bursa fut l\'une des premières capitales de l\'Empire ottoman.','L\'Uludağ, montagne réputée pour les sports d\'hiver, se trouve à Bursa.'],
+ ['Le monastère de Sumela, à Trabzon, est accroché au flanc d\'une falaise.','Uzungöl est un lac de conte de fées au milieu des montagnes.'],
+ ['La plus grande partie du thé de Türkiye pousse à Rize.','Les pentes vertes de Rize sont couvertes de jardins de thé.'],
+ ['Les maisons de Mardin sont bâties en pierre taillée couleur miel.','Depuis Mardin, on voit s\'étendre la plaine de Mésopotamie.'],
+ ['Göbeklitepe est l\'un des plus anciens sites de temples connus au monde.','Les poissons de Balıklıgöl sont le symbole de Şanlıurfa.'],
+ ['Gaziantep est célèbre pour son baklava et ses pistaches.','La mosaïque de la « Jeune fille gitane » du musée de Zeugma est très célèbre.'],
+ ['Les têtes de pierre géantes du mont Nemrut sont là depuis plus de 2 000 ans.','On part en pleine nuit pour voir le lever du soleil sur le mont Nemrut.'],
+ ['Les chats de Van ont souvent les yeux de deux couleurs : l\'un bleu, l\'autre ambré.','Le lac de Van est le plus grand lac de Türkiye.'],
+ ['La glace de Maraş est faite avec du salep et du lait de chèvre, c\'est pourquoi elle s\'étire.','Les glaciers la préparent en la battant avec une longue spatule.'],
+ ['Les chiens Kangal tirent leur nom du district de Kangal, à Sivas.','La Grande Mosquée de Divriği, à Sivas, est inscrite au patrimoine mondial de l\'UNESCO.'],
+ ['La mosquée Selimiye d\'Edirne a été construite par l\'architecte Sinan.','La lutte à l\'huile de Kırkpınar a lieu chaque année à Edirne.'],
+ ['L\'antique Troie se trouve à Çanakkale ; la ville possède un immense cheval de bois.','Le détroit des Dardanelles relie la mer de Marmara à la mer Égée.'],
+ ['La plage d\'İztuzu, à Dalyan, est un lieu de ponte des tortues caouannes.','Les baies de Muğla sont connues pour leur mer d\'un bleu profond et leurs maisons blanches.']
+],
+ru:[
+ ['Стамбул — город, который находится сразу на двух континентах: в Европе и в Азии.','Галатская башня — одна из старейших башен Стамбула; с её вершины виден весь город.','Девичья башня стоит на крошечном островке в Босфоре.'],
+ ['Каменные грибы образовались, когда ветер и дождь разрушили скалы из вулканического пепла.','По утрам небо над Каппадокией заполняют воздушные шары.','Диких лошадей Каппадокии называют «йылкы».'],
+ ['Морские черепахи откладывают яйца на пляжах Антальи.','Анталья — один из самых солнечных городов Турции.'],
+ ['Анкара — столица Турецкой Республики.','Мягкую шерсть ангорской козы называют мохером.','Аныткабир — мавзолей Ататюрка.'],
+ ['Часовую башню Измира построили на площади Конак в 1901 году.','Библиотеке Цельса в античном Эфесе тысячи лет.'],
+ ['Белоснежные террасы Памуккале образовали горячие известковые источники.','Денизлийский петух славится своим долгим кукареканьем.'],
+ ['Конья была одной из столиц государства Сельджуков.','Зелёный купол музея Мевланы находится в Конье.'],
+ ['Бурса была одной из первых столиц Османского государства.','Гора Улудаг, известная зимними видами спорта, находится в Бурсе.'],
+ ['Монастырь Сумела в Трабзоне построен на крутом склоне скалы.','Узунгёль — сказочное озеро среди гор.'],
+ ['Больше всего чая в Турции выращивают в Ризе.','Зелёные склоны Ризе покрыты чайными плантациями.'],
+ ['Дома Мардина строят из тёсаного камня медового цвета.','Из Мардина видно, как раскинулась Месопотамская равнина.'],
+ ['Гёбекли-Тепе — одно из древнейших известных храмовых мест в мире.','Рыбы Рыбного пруда — символ Шанлыурфы.'],
+ ['Газиантеп славится пахлавой и фисташками.','Мозаика «Цыганская девочка» в музее мозаики Зевгмы очень знаменита.'],
+ ['Огромные каменные головы на горе Немрут стоят там уже более 2000 лет.','Чтобы встретить рассвет на Немруте, люди выходят ночью.'],
+ ['У ванских кошек часто глаза разного цвета: один голубой, другой янтарный.','Озеро Ван — самое большое озеро Турции.'],
+ ['Мараш-мороженое делают из салепа и козьего молока, поэтому оно тянется.','Мороженщики готовят его, отбивая длинной лопаткой.'],
+ ['Собаки кангал названы в честь района Кангал в Сивасе.','Большая мечеть Дивриги в Сивасе входит в список Всемирного наследия ЮНЕСКО.'],
+ ['Мечеть Селимие в Эдирне построил архитектор Синан.','Каждый год в Эдирне проходят масляные бои Кыркпынар.'],
+ ['Античная Троя находится в Чанаккале; в городе стоит огромный деревянный конь.','Пролив Дарданеллы соединяет Мраморное море с Эгейским.'],
+ ['Пляж Изтузу в Далъяне — место, где гнездятся морские черепахи.','Бухты Муглы известны синим морем и белыми домиками.']
+]
+};
+// taş/şehir verisini seçili dile göre veren yardımcılar
+const tasAd=t=> (TAS_AD[DIL]&&TAS_AD[DIL][t.id]) || t.ad;
+const yerAd=y=> !y ? '' : (YER_AD[DIL]&&YER_AD[DIL][y]) || y;
+const sehirAd=s=> yerAd(s.ad);
+const sehirBilgi=c=> (SEHIR_BILGI[DIL]&&SEHIR_BILGI[DIL][c]) || SEHIRLER[c].bilgi;
+
 // ÜÇ BAYKUŞ MAHJONG — arayüz
 const $=s=>document.querySelector(s);
 const KAYIT_ANAHTAR='ucbaykus_mahjong_v1';
 let kayit={ yildiz:{}, sure:{}, ses:true, son:1, ogretici:false };
 try{ const k=JSON.parse(localStorage.getItem(KAYIT_ANAHTAR)||'null'); if(k) kayit=Object.assign(kayit,k); }catch(e){}
 function kaydet(){ try{ localStorage.setItem(KAYIT_ANAHTAR, JSON.stringify(kayit)); }catch(e){} }
+DIL=dilBelirle(kayit.dil);
+function metinleriUygula(){ document.documentElement.lang=DIL; document.querySelectorAll('[data-t]').forEach(e=>e.innerHTML=M(e.dataset.t)); document.querySelectorAll('[data-ta]').forEach(e=>e.setAttribute('aria-label',M(e.dataset.ta))); }
 
 // ---------- baykuş çizimi ----------
 function baykus(govde, karin, sus, boy){
@@ -1372,9 +2490,9 @@ function baykus(govde, karin, sus, boy){
    ${s}</svg>`;
 }
 const KARAKTERLER={
-  Bilge:{anahtar:'bilge', renk:'#d9823a', tanim:'Ağabey. Tarihi yerleri çok iyi bilir.'},
-  Fıstık:{anahtar:'fistik', renk:'#b28ad6', tanim:'Neşeli kız kardeş. Yemekleri ve yerel yerleri sever.'},
-  Minik:{anahtar:'minik', renk:'#3fbfb0', tanim:'En küçükleri. Şarkı söylemeye bayılır.'},
+  Bilge:{anahtar:'bilge', renk:'#d9823a'},
+  Fıstık:{anahtar:'fistik', renk:'#b28ad6'},
+  Minik:{anahtar:'minik', renk:'#3fbfb0'},
 };
 const secili=()=> KARAKTERLER[kayit.karakter] ? kayit.karakter : 'Bilge';
 const resim=(ad,ifade='normal')=>BAYKUS_RESIM[KARAKTERLER[ad].anahtar][ifade];
@@ -1423,11 +2541,12 @@ function enYuksekAcik(){ let n=1; while(n<BOLUM_SAYISI && kayit.yildiz[n]) n++; 
 function girisGoster(){
   const n=enYuksekAcik();
   $('#girisBaykus').innerHTML = `<img class="logoBaykus" src="${resim(secili(),'normal')}" alt="${secili()}">`;
-  $('#karakterBtn').innerHTML = `<img src="${resim(secili(),'normal')}" alt=""> Kardeşini seç`;
-  $('#albumBtn').textContent=`📖 Taş Albümü ${kesifSayisi()}/${TILES.length}`;
-  $('#oynaBtn').textContent = n===1 && !kayit.yildiz[1] ? '▶ Oyna' : `▶ Devam Et (Bölüm ${n})`;
+  $('#karakterBtn').innerHTML = `<img src="${resim(secili(),'normal')}" alt=""> ${M('kardes')}`;
+  $('#albumBtn').textContent=M('album',{a:kesifSayisi(),b:TILES.length});
+  $('#oynaBtn').textContent = n===1 && !kayit.yildiz[1] ? M('oyna') : M('devam',{n});
   $('#sesBtn').textContent = kayit.ses ? '🔊' : '🔇';
-  const li=ligOf(toplamPuan()); $('#ligBtn').innerHTML = rozet(li,30)+` ${LIGLER[li].ad} Ligi`;
+  const li=ligOf(toplamPuan()); $('#ligBtn').innerHTML = rozet(li,30)+' '+M('lig',{lig:ligAd(li)});
+  $('#dilBtn').textContent='🌐 '+DIL.toUpperCase(); metinleriUygula();
   ekran('giris');
 }
 
@@ -1448,17 +2567,17 @@ const kesifSayisi=()=>Object.keys(kayit.kesif).filter(k=>TIP[k]).length;
 function albumGoster(){
   const say=kesifSayisi(), top=TILES.length;
   const gruplar=['yer','hayvan','motif','lezzet','sembol'];
-  $('#albumIcerik').innerHTML=`<div class="albumUst"><b>${say} / ${top}</b> taş keşfettin<div class="cubuk"><i style="width:${Math.round(say/top*100)}%;background:#ffd23f"></i></div><small>Her yeni bölümde yeni taşlar çıkar. Bir taşı keşfetmek için onu eşleştirmen yeter.</small></div>`+
+  $('#albumIcerik').innerHTML=`<div class="albumUst"><b>${say} / ${top}</b> ${M('kesfettin')}<div class="cubuk"><i style="width:${Math.round(say/top*100)}%;background:#ffd23f"></i></div><small>${M('albumIpucu')}</small></div>`+
    gruplar.map(g=>{ const ts=TILES.filter(t=>t.kat===g); const k=ts.filter(t=>kayit.kesif[t.id]).length;
-    return `<h3 class="albumBaslik">${KAT_AD[g]==='Sembol'?'Kültür':KAT_AD[g]+(g==='yer'?'ler':'lar')} <span>${k}/${ts.length}</span></h3><div class="albumIzgara">${ts.map(t=>kayit.kesif[t.id]
-      ? `<div class="albumKart"><img src="${YUZ[t.id]}" alt=""><b>${t.ad}</b>${t.yer?`<small>${t.yer}</small>`:''}</div>`
+    return `<h3 class="albumBaslik">${M('kat_'+g)} <span>${k}/${ts.length}</span></h3><div class="albumIzgara">${ts.map(t=>kayit.kesif[t.id]
+      ? `<div class="albumKart"><img src="${YUZ[t.id]}" alt=""><b>${tasAd(t)}</b>${t.yer?`<small>${yerAd(t.yer)}</small>`:''}</div>`
       : `<div class="albumKart kapali"><img src="${YUZ[t.id]}" alt=""><b>?</b></div>`).join('')}</div>`; }).join('');
   ekran('album');
 }
 // ---------- kardeş seçme ----------
 function karakterGoster(){
   $('#karListe').innerHTML=Object.entries(KARAKTERLER).map(([ad,k])=>`<button class="karKart ${secili()===ad?'secilen':''}" data-ad="${ad}" style="--r:${k.renk}">
-    <img src="${resim(ad, secili()===ad?'mutlu':'normal')}" alt="${ad}"><b>${ad}</b><small>${k.tanim}</small>${secili()===ad?'<span class="tik">Seçildi</span>':''}</button>`).join('');
+    <img src="${resim(ad, secili()===ad?'mutlu':'normal')}" alt="${ad}"><b>${ad}</b><small>${M('k_'+ad)}</small>${secili()===ad?`<span class="tik">${M('secildi')}</span>`:''}</button>`).join('');
   $('#karListe').querySelectorAll('.karKart').forEach(b=>b.onclick=()=>{ kayit.karakter=b.dataset.ad; kaydet(); SES.eslesme(); karakterGoster(); });
   ekran('karakter');
 }
@@ -1467,13 +2586,13 @@ function haritaGoster(){
   $('#sehirListe').innerHTML = SEHIRLER.map((s,c)=>{
     const ilk=c*SEHIR_BASINA+1, acik=acikMi(ilk);
     return `<button class="sehir ${acik?'':'kilitli'}" style="background:linear-gradient(135deg,${s.renk[0]},${s.renk[1]})" data-c="${c}">
-      ${acik?'':'<span class="kilit">'+KILIT(46)+'</span>'}<b>${c+1}. ${s.ad}</b><small>Bölüm ${ilk}–${ilk+SEHIR_BASINA-1}<br>⭐ ${sehirYildiz(c)} / ${SEHIR_BASINA*3}</small></button>`;}).join('');
+      ${acik?'':'<span class="kilit">'+KILIT(46)+'</span>'}<b>${c+1}. ${sehirAd(s)}</b><small>${M('aralik',{a:ilk,b:ilk+SEHIR_BASINA-1})}<br>⭐ ${sehirYildiz(c)} / ${SEHIR_BASINA*3}</small></button>`;}).join('');
   $('#sehirListe').querySelectorAll('.sehir').forEach(b=>b.onclick=()=>{
-    const c=+b.dataset.c; if(!acikMi(c*SEHIR_BASINA+1)){ tost('Önce önceki şehri bitir!'); SES.hata(); return; } seviyelerGoster(c); });
+    const c=+b.dataset.c; if(!acikMi(c*SEHIR_BASINA+1)){ tost(M('oncekiBitir')); SES.hata(); return; } seviyelerGoster(c); });
   ekran('harita');
 }
 function seviyelerGoster(c){
-  const s=SEHIRLER[c]; $('#sevBaslik').textContent=s.ad;
+  const s=SEHIRLER[c]; $('#sevBaslik').textContent=sehirAd(s);
   
   let h=''; for(let i=1;i<=SEHIR_BASINA;i++){ const n=c*SEHIR_BASINA+i, y=kayit.yildiz[n]||0, a=acikMi(n);
     const zor=(i===10||i===20);
@@ -1494,6 +2613,7 @@ const LIGLER=[
 ];
 kayit.puanlar = kayit.puanlar || {};
 const toplamPuan=()=>Object.values(kayit.puanlar).reduce((a,b)=>a+b,0);
+const ligAd=i=>M('l'+i);
 const ligOf=p=>{ let i=0; LIGLER.forEach((l,j)=>{ if(p>=l.min) i=j; }); return i; };
 function rozet(i, boy){
   const l=LIGLER[i];
@@ -1506,23 +2626,23 @@ function rozet(i, boy){
 function ligGoster(){
   const p=toplamPuan(), i=ligOf(p), l=LIGLER[i], sonraki=LIGLER[i+1];
   const yuzde = sonraki ? Math.round((p-l.min)/(sonraki.min-l.min)*100) : 100;
-  $('#ligIcerik').innerHTML=`<div class="ligKart">${rozet(i,120)}<h3>${l.ad} Ligi</h3><div class="puanBuyuk">${p.toLocaleString('tr-TR')} puan</div>
-    ${sonraki?`<div class="cubuk"><i style="width:${yuzde}%;background:${sonraki.renk}"></i></div><small>${sonraki.ad} ligine ${(sonraki.min-p).toLocaleString('tr-TR')} puan kaldı</small>`:'<small>En yüksek ligdesin!</small>'}</div>
-    <div class="ligListe">${LIGLER.map((x,j)=>`<div class="ligSatir ${j===i?'ben':''} ${j>i?'kilitli':''}">${rozet(j,40)}<b>${x.ad}</b><span>${x.min.toLocaleString('tr-TR')}+</span></div>`).join('')}</div>
-    <p class="not">Puan nasıl kazanılır: Her eşleşme 10 puan. Hızlı eşleşmeler kombo yapar (x2, x3… x5). Bölüm sonunda yıldız başına bonus. Her bölümün en iyi puanın sayılır.<br><br>Diğer oyuncularla çevrimiçi sıralama, Play Store sürümünde Google Play Oyunlar ile açılacak.</p>`;
+  $('#ligIcerik').innerHTML=`<div class="ligKart">${rozet(i,120)}<h3>${M('lig',{lig:ligAd(i)})}</h3><div class="puanBuyuk">${M('puanX',{p:yerelSayi(p)})}</div>
+    ${sonraki?`<div class="cubuk"><i style="width:${yuzde}%;background:${sonraki.renk}"></i></div><small>${M('ligeKaldi',{lig:ligAd(i+1),p:yerelSayi(sonraki.min-p)})}</small>`:`<small>${M('enYuksek')}</small>`}</div>
+    <div class="ligListe">${LIGLER.map((x,j)=>`<div class="ligSatir ${j===i?'ben':''} ${j>i?'kilitli':''}">${rozet(j,40)}<b>${ligAd(j)}</b><span>${yerelSayi(x.min)}+</span></div>`).join('')}</div>
+    <p class="not">${M('puanNasil')}</p>`;
   ekran('lig');
 }
 
 // ---------- reklam ----------
 function reklamIzle(odul){
   if(window.AndroidReklam && AndroidReklam.goster){
-    window.reklamSonuc=(ok)=>{ if(ok){ odul(); } else tost('Reklam şu an yok, biraz sonra dene'); };
-    try{ AndroidReklam.goster(); }catch(e){ tost('Reklam açılamadı'); }
+    window.reklamSonuc=(ok)=>{ if(ok){ odul(); } else tost(M('reklamYok')); };
+    try{ AndroidReklam.goster(); }catch(e){ tost(M('reklamHata')); }
     return;
   }
   // web sürümü: deneme
   let k=3;
-  perde(`<h2>Reklam</h2><div class="reklamKutu">Deneme reklamı<br><b id="rkSay">3</b></div><p class="not">Gerçek reklam, telefona kurulan uygulamada gösterilir.</p>`);
+  perde(`<h2>${M('reklam')}</h2><div class="reklamKutu">${M('denemeReklam')}<br><b id="rkSay">3</b></div><p class="not">${M('reklamNot')}</p>`);
   const t=setInterval(()=>{ k--; const e=$('#rkSay'); if(e) e.textContent=k; if(k<=0){ clearInterval(t); perdeKapat(); odul(); } },1000);
 }
 
@@ -1534,7 +2654,7 @@ function oyunBaslat(n){
   O={ yeniKesif:[], n, c, b, tiles:b.tiles, secili:null, gecmis:[], ipucu:3, karistirma:3, yardim:0, sure:0, bitti:false, r:rngOf(Date.now()),
       puan:0, kombo:0, sonEs:0, ilk:true, tepsi:[] };
   kayit.son=n; kaydet();
-  $('#oyunSehir').textContent=s.ad; $('#oyunNo').textContent=`Bölüm ${n}`;
+  $('#oyunSehir').textContent=sehirAd(s);
   
   $('#serit').style.display=b.seritSay?'':'none';
   $('#yoldas').src=resim(secili(),'normal');
@@ -1542,29 +2662,27 @@ function oyunBaslat(n){
   clearInterval(oyunBaslat.t); oyunBaslat.t=setInterval(()=>{ if(O&&!O.bitti&&!$('#perde').classList.contains('aktif')) { O.sure++; sayacGuncelle(); } },1000);
   kayit.tanit=kayit.tanit||{};
   const zor=(n-1)%SEHIR_BASINA===9||(n-1)%SEHIR_BASINA===19;
-  setTimeout(()=>{ if(zor) tost('⚠ Zor bölüm! Tepsiyi dikkatli kullan'); else if(yeniVar) tost('✨ Bu bölümde yeni bir taş var!'); },900);
-  $('#oyunNo').textContent=`Bölüm ${n}`+(zor?' • Zor':'');
+  setTimeout(()=>{ if(zor) tost(M('zorTost')); else if(yeniVar) tost(M('yeniTasVar')); },900);
+  $('#oyunNo').textContent=M('bolum',{n})+(zor?' • '+M('zor'):'');
   if(n===1 && !kayit.ogretici) ogreticiGoster();
-  else if(b.gizliOran>0 && !kayit.tanit.gizli) tanit('gizli',secili(),'Bazı taşların <b>arkası dönük</b>! Üstündeki taşları kaldırıp taşı serbest bırakınca kendiliğinden döner ve resmi görünür.');
-  else if(b.seritSay && !kayit.tanit.serit) tanit('serit',secili(),'Alttaki <b>kayan rafta</b> taşlar var! Raftaki taşların hepsi serbest; parmağınla kaydırıp istediğini seçebilirsin.');
+  else if(b.gizliOran>0 && !kayit.tanit.gizli) tanit('gizli',secili(),M('gizliTanit'));
+  else if(b.seritSay && !kayit.tanit.serit) tanit('serit',secili(),M('seritTanit'));
   else if((n-1)%SEHIR_BASINA===0) sehirTanit(c);
 }
 function tanit(anahtar, ad, metin){
-  perde(`<h2>Yeni özellik!</h2><div class="konusma">${baykusSvg(ad,70)}<div class="balon"><b>${ad}:</b> ${metin}</div></div>
-   <div class="dugmeler"><button class="btn" id="tamam">Anladım!</button></div>`);
+  perde(`<h2>${M('yeniOzellik')}</h2><div class="konusma">${baykusSvg(ad,70)}<div class="balon"><b>${ad}:</b> ${metin}</div></div>
+   <div class="dugmeler"><button class="btn" id="tamam">${M('anladim')}</button></div>`);
   $('#tamam').onclick=()=>{ kayit.tanit[anahtar]=true; kaydet(); perdeKapat(); };
 }
 function ogreticiGoster(){
-  perde(`<h2>Hoş geldin!</h2><div class="konusma">${baykusSvg(secili(),70)}<div class="balon">
-   Ben <b>${secili()}</b>! Bir taşa dokun, yukarıdaki <b>tepsiye</b> gitsin. Aynı resimden <b>iki taş</b> tepside buluşunca ikisi birden kaybolur.<br><br>
-   Tepside sadece <b>4 yer</b> var! 4 yuva eşleşmeden dolarsa bölüm biter. Koyu görünen taşlar henüz alınamaz: üstünde taş olmamalı, sağı ya da solu boş olmalı.</div></div>
-   <div class="dugmeler"><button class="btn" id="tamam">Başlayalım!</button></div>`);
+  perde(`<h2>${M('hosgeldin')}</h2><div class="konusma">${baykusSvg(secili(),70)}<div class="balon">${M('ogretici',{ad:secili()})}</div></div>
+   <div class="dugmeler"><button class="btn" id="tamam">${M('baslayalim')}</button></div>`);
   $('#tamam').onclick=()=>{ kayit.ogretici=true; kaydet(); perdeKapat(); };
 }
 function sehirTanit(c){
   const s=SEHIRLER[c], ad=secili();
-  perde(`<h2>${s.ad}</h2><div class="konusma">${baykusSvg(ad,70)}<div class="balon"><b>${ad}:</b> ${s.ad}'a hoş geldin! ${s.bilgi[0]}</div></div>
-   <div class="dugmeler"><button class="btn" id="tamam">Hadi oynayalım!</button></div>`);
+  perde(`<h2>${sehirAd(s)}</h2><div class="konusma">${baykusSvg(ad,70)}<div class="balon"><b>${ad}:</b> ${M('yeniDurak',{sehir:sehirAd(s)})} ${sehirBilgi(c)[0]}</div></div>
+   <div class="dugmeler"><button class="btn" id="tamam">${M('hadi')}</button></div>`);
   $('#tamam').onclick=perdeKapat;
 }
 
@@ -1638,10 +2756,10 @@ function durumGuncelle(){
     if(t.gizli && !t.acik && serbest){ t.acik=true; t.el.classList.remove('arka'); t.el.innerHTML=yuzHTML(t); t.el.classList.add('cevir'); }
     t.el.classList.toggle('kapali', !serbest); t.el.classList.toggle('secili', O.secili===t);
   }
-  $('#kalan').textContent = O.tiles.filter(t=>!t.removed).length+' taş';
+  $('#kalan').textContent = M('tasN',{n:O.tiles.filter(x=>!x.removed).length});
 }
 function sayacGuncelle(){ const s=O.sure; $('#sure').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
-function puanGuncelle(){ $('#puan').textContent=O.puan.toLocaleString('tr-TR'); }
+function puanGuncelle(){ $('#puan').textContent=yerelSayi(O.puan); }
 function butonGuncelle(){ $('#ipucuSay').textContent=O.ipucu; $('#karSay').textContent=O.karistirma; $('#geriSay').textContent=O.gecmis.length;
   $('#ipucuBtn').classList.toggle('bos',!O.ipucu); $('#karBtn').classList.toggle('bos',!O.karistirma); $('#geriBtn').classList.toggle('bos',!O.gecmis.length); }
 
@@ -1684,13 +2802,13 @@ function eslestir(a, t){
   tepsiCiz();
   const yuvalar=$('#tepsiYuva').children;
   const ea=yuvalar[O.tepsi.indexOf(a)]?.firstChild, et=yuvalar[O.tepsi.indexOf(t)]?.firstChild;
-  ucanYazi(O.kombo>1?`+${kazanc} <small>Kombo x${O.kombo}!</small>`:`+${kazanc}`, et);
-  if(O.kombo>=3) yoldasIfade('sasirdi',1600); else yoldasIfade('mutlu',900);
+  ucanYazi(O.kombo>1?`+${kazanc} <small>${M('kombo',{n:O.kombo})}</small>`:`+${kazanc}`, et);
+  if(O.kombo>=3){ yoldasIfade('mutlu',1600); alkis(O.kombo); } else yoldasIfade('mutlu',900);
   [ea,et].forEach(e=>e&&e.classList.add('gidiyor'));
   O.gecmis.push({tip:'es', a, b:t, at:O.tepsi.indexOf(a), kazanc});
   SES.eslesme(); const ti=TIP[t.type];
-  if(!kayit.kesif[t.type]){ kayit.kesif[t.type]=true; O.yeniKesif.push(t.type); kaydet(); tost('✨ Yeni taş: '+ti.ad); yoldasIfade('sasirdi',1500); }
-  else tost(ti.ad + (ti.yer? ' • '+ti.yer : ''));
+  if(!kayit.kesif[t.type]){ kayit.kesif[t.type]=true; O.yeniKesif.push(t.type); kaydet(); tost(M('yeniTas',{ad:tasAd(ti)})); yoldasIfade('sasirdi',1500); }
+  else tost(tasAd(ti) + (ti.yer? ' • '+yerAd(ti.yer) : ''));
   mesgul=true;
   setTimeout(()=>{
     mesgul=false;
@@ -1711,24 +2829,24 @@ function tepsiCiftCoz(){ // karıştırmadan sonra tepside çift oluşursa eşle
 function tepsiDoldu(){
   if(O.bitti) return;
   O.bitti=true; SES.hata(); yoldasIfade('uzgun');
-  perde(`<h2>Tepsi doldu!</h2><div class="konusma">${baykusSvg(secili(),64,'uzgun')}<div class="balon"><b>${secili()}:</b> Eyvah… 4 yuvanın hepsi doldu ama eşleşme olmadı. Bu bölüm bitti… ama bir şansın daha var!</div></div>
+  perde(`<h2>${M('tepsiDoldu')}</h2>${ucBaykus('uzgun')}<div class="konusma"><div class="balon"><b>${secili()}:</b> ${M('tepsiDolduM')}</div></div>
    <div class="dugmeler" style="flex-direction:column;align-items:stretch">
-    <button class="btn reklam" id="tdRek">▶ Reklam izle, taşları geri koy</button>
-    <button class="btn mavi kucuk" id="tdBas">↻ Bölümü tekrar oyna</button>
-    <button class="btn mavi kucuk" id="tdMenu">☰ Bölümler</button></div>`);
-  $('#tdRek').onclick=()=>{ perdeKapat(); reklamIzle(()=>{ O.bitti=false; O.tepsi.forEach(t=>t.tepsi=null); O.tepsi=[]; O.gecmis=O.gecmis.filter(h=>h.tip!=='tepsi'); ciz(); butonGuncelle(); tost('Taşlar yerine döndü, devam!'); }); };
+    <button class="btn reklam" id="tdRek">${M('reklamGeri')}</button>
+    <button class="btn mavi kucuk" id="tdBas">${M('tekrarOyna')}</button>
+    <button class="btn mavi kucuk" id="tdMenu">${M('bolumler')}</button></div>`);
+  $('#tdRek').onclick=()=>{ perdeKapat(); reklamIzle(()=>{ O.bitti=false; O.tepsi.forEach(t=>t.tepsi=null); O.tepsi=[]; O.gecmis=O.gecmis.filter(h=>h.tip!=='tepsi'); ciz(); butonGuncelle(); tost(M('yerineDondu')); }); };
   $('#tdBas').onclick=()=>{ perdeKapat(); oyunBaslat(O.n); };
   $('#tdMenu').onclick=()=>{ perdeKapat(); seviyelerGoster(O.c); };
 }
 function takildin(){
   if(O.bitti) return;
-  perde(`<h2>Hamle kalmadı!</h2><div class="konusma">${baykusSvg(secili(),64,'uzgun')}<div class="balon"><b>${secili()}:</b> Alınabilecek taş kalmadı. Taşları karıştıralım mı?</div></div>
+  perde(`<h2>${M('hamleYok')}</h2><div class="konusma">${baykusSvg(secili(),64,'uzgun')}<div class="balon"><b>${secili()}:</b> ${M('hamleYokM')}</div></div>
    <div class="dugmeler" style="flex-direction:column;align-items:stretch">
-    ${O.karistirma>0?`<button class="btn" id="tkKar">🔀 Karıştır (${O.karistirma} hak)</button>`:''}
-    <button class="btn reklam" id="tkRek">▶ Reklam izle, ücretsiz karıştır</button>
-    <button class="btn mavi kucuk" id="tkBas">↻ Baştan başla</button></div>`);
+    ${O.karistirma>0?`<button class="btn" id="tkKar">${M('karistirN',{n:O.karistirma})}</button>`:''}
+    <button class="btn reklam" id="tkRek">${M('reklamKar')}</button>
+    <button class="btn mavi kucuk" id="tkBas">${M('bastan')}</button></div>`);
   if(O.karistirma>0) $('#tkKar').onclick=()=>{ perdeKapat(); karistirBtn(); };
-  $('#tkRek').onclick=()=>{ perdeKapat(); reklamIzle(()=>{ karistir(O.tiles,O.r); ciz(); tost('Taşlar karıştırıldı'); tepsiCiftCoz(); }); };
+  $('#tkRek').onclick=()=>{ perdeKapat(); reklamIzle(()=>{ karistir(O.tiles,O.r); ciz(); tost(M('karisti')); tepsiCiftCoz(); }); };
   $('#tkBas').onclick=()=>{ perdeKapat(); oyunBaslat(O.n); };
 }
 function geriAl(){
@@ -1747,26 +2865,26 @@ function geriAl(){
   ciz(); butonGuncelle();
 }
 function hakBitti(tur, ver){
-  perde(`<h2>${tur} hakkın bitti</h2><div class="konusma">${baykusSvg(secili(),60,'uzgun')}<div class="balon"><b>${secili()}:</b> Kısa bir reklam izlersen sana 1 ${tur.toLowerCase()} hakkı veririm!</div></div>
-   <div class="dugmeler"><button class="btn mavi kucuk" id="hbHayir">Vazgeç</button><button class="btn reklam" id="hbEvet">▶ Reklam izle</button></div>`);
+  perde(`<h2>${M('hakBitti',{tur})}</h2><div class="konusma">${baykusSvg(secili(),60,'uzgun')}<div class="balon"><b>${secili()}:</b> ${M('hakBittiM',{tur:tur.toLocaleLowerCase(DIL)})}</div></div>
+   <div class="dugmeler"><button class="btn mavi kucuk" id="hbHayir">${M('vazgec')}</button><button class="btn reklam" id="hbEvet">${M('reklamIzle')}</button></div>`);
   $('#hbHayir').onclick=perdeKapat;
-  $('#hbEvet').onclick=()=>{ perdeKapat(); reklamIzle(()=>{ ver(); butonGuncelle(); tost('+1 '+tur.toLowerCase()+' hakkı'); }); };
+  $('#hbEvet').onclick=()=>{ perdeKapat(); reklamIzle(()=>{ ver(); butonGuncelle(); tost(M('artiBir',{tur:tur.toLocaleLowerCase(DIL)})); }); };
 }
 function ipucu(){
   if(O.bitti) return;
-  if(O.ipucu<=0){ hakBitti('İpucu', ()=>O.ipucu++); return; }
+  if(O.ipucu<=0){ hakBitti(M('ipucuAd'), ()=>O.ipucu++); return; }
   const serbest=O.tiles.filter(t=>!t.removed && t.tepsi==null && isFree(t,O.tiles));
   let hedef=null;
   for(const x of O.tepsi){ const e=serbest.find(t=>t.type===x.type); if(e){ hedef=[e]; break; } }
   if(!hedef){ const g={}; for(const t of serbest){ if(g[t.type]){ hedef=[g[t.type],t]; break; } g[t.type]=t; } }
-  if(!hedef){ tost('Şu an eşleşen serbest taş yok, karıştırmayı dene'); return; }
+  if(!hedef){ tost(M('ipucuYok')); return; }
   O.ipucu--; O.yardim++; butonGuncelle();
   hedef.forEach(t=>{ if(!t.el) return; t.el.classList.remove('ipucu'); void t.el.offsetWidth; t.el.classList.add('ipucu'); });
 }
 function karistirBtn(){
   if(O.bitti) return;
-  if(O.karistirma<=0){ hakBitti('Karıştırma', ()=>O.karistirma++); return; }
-  if(karistir(O.tiles,O.r)){ O.karistirma--; O.yardim++; ciz(); butonGuncelle(); tost('Taşlar karıştırıldı'); tepsiCiftCoz(); }
+  if(O.karistirma<=0){ hakBitti(M('karAd'), ()=>O.karistirma++); return; }
+  if(karistir(O.tiles,O.r)){ O.karistirma--; O.yardim++; ciz(); butonGuncelle(); tost(M('karisti')); tepsiCiftCoz(); }
 }
 function kazandin(){
   O.bitti=true; SES.kazan(); yoldasIfade('mutlu');
@@ -1777,29 +2895,51 @@ function kazandin(){
   kayit.yildiz[n]=Math.max(kayit.yildiz[n]||0,y); kayit.sure[n]=Math.min(kayit.sure[n]||1e9,O.sure);
   const rekor = toplam > (kayit.puanlar[n]||0); if(rekor) kayit.puanlar[n]=toplam; kaydet();
   const yeniLig=ligOf(toplamPuan());
-  const s=SEHIRLER[O.c], ad=secili(), bilgi=s.bilgi[n % s.bilgi.length];
+  const s=SEHIRLER[O.c], ad=secili(), bl=sehirBilgi(O.c), bilgi=bl[n % bl.length];
   const son = n===BOLUM_SAYISI, sehirBitti = n%SEHIR_BASINA===0 && !son;
-  perde(`<h2>${son?'Tebrikler, şampiyon!':'Harika!'}</h2>
+  perde(`<h2>${son?M('sampiyon'):M('harika')}</h2>${ucBaykus('mutlu')}
    <div class="yildizlar">${'⭐'.repeat(y)}<span class="bos">${'⭐'.repeat(3-y)}</span></div>
-   <div class="sonucSatir"><span>Süre <b>${Math.floor(O.sure/60)}:${String(O.sure%60).padStart(2,'0')}</b></span><span>Puan <b>${O.puan}</b> + bonus <b>${bonus}</b></span></div>
-   ${yeniLig>eskiLig?`<div class="ligAtla">${rozet(yeniLig,54)}<div><b>Yeni lig: ${LIGLER[yeniLig].ad}!</b><br><small>Tebrikler, bir üst lige çıktın</small></div></div>`:''}
-   ${O.yeniKesif.length?`<div class="kesifKutu"><b>Yeni keşfettiğin taşlar</b><div>${O.yeniKesif.slice(0,8).map(id=>`<span><img src="${YUZ[id]}" alt=""><small>${TIP[id].ad}</small></span>`).join('')}${O.yeniKesif.length>8?`<span><b style="font-size:20px">+${O.yeniKesif.length-8}</b></span>`:''}</div><small>Albüm: ${kesifSayisi()} / ${TILES.length}</small></div>`:''}
-   <div class="konusma">${baykusSvg(ad,70,(y===3||yeniLig>eskiLig)?'sasirdi':'mutlu')}<div class="balon"><b>${ad}:</b> ${y===3&&!son?'Vay canına, 3 yıldız! ':''}${son?'400 bölümün hepsini bitirdin! Türkiye\'yi baştan sona gezdik!': sehirBitti? s.ad+' bitti! Sıradaki durak: <b>'+SEHIRLER[O.c+1].ad+'</b>' : bilgi}</div></div>
-   <div class="dugmeler"><button class="btn mavi kucuk" id="tekrarBtn">↻ Tekrar</button>${son?'':'<button class="btn" id="sonrakiBtn">Sonraki ▶</button>'}</div>
-   <div class="dugmeler"><button class="btn mavi kucuk" id="menuBtn">☰ Bölümler</button></div>`);
+   <div class="sonucSatir"><span>${M('sure')} <b>${Math.floor(O.sure/60)}:${String(O.sure%60).padStart(2,'0')}</b></span><span>${M('puan')} <b>${yerelSayi(O.puan)}</b> + ${M('bonus')} <b>${bonus}</b></span></div>
+   ${yeniLig>eskiLig?`<div class="ligAtla">${rozet(yeniLig,54)}<div><b>${M('yeniLig',{lig:ligAd(yeniLig)})}</b><br><small>${M('ustLig')}</small></div></div>`:''}
+   ${O.yeniKesif.length?`<div class="kesifKutu"><b>${M('yeniTaslar')}</b><div>${O.yeniKesif.slice(0,8).map(id=>`<span><img src="${YUZ[id]}" alt=""><small>${tasAd(TIP[id])}</small></span>`).join('')}${O.yeniKesif.length>8?`<span><b style="font-size:20px">+${O.yeniKesif.length-8}</b></span>`:''}</div><small>${M('albumSay',{a:kesifSayisi(),b:TILES.length})}</small></div>`:''}
+   <div class="konusma"><div class="balon"><b>${ad}:</b> ${y===3&&!son?M('vay3'):''}${son?M('hepsiBitti'): sehirBitti? M('sehirBitti',{sehir:sehirAd(s),sonraki:sehirAd(SEHIRLER[O.c+1])}) : bilgi}</div></div>
+   <div class="dugmeler"><button class="btn mavi kucuk" id="tekrarBtn">${M('tekrar')}</button>${son?'':`<button class="btn" id="sonrakiBtn">${M('sonraki')}</button>`}</div>
+   <div class="dugmeler"><button class="btn mavi kucuk" id="menuBtn">${M('bolumler')}</button></div>`);
   $('#tekrarBtn').onclick=()=>{ perdeKapat(); oyunBaslat(n); };
   if(!son) $('#sonrakiBtn').onclick=()=>{ perdeKapat(); oyunBaslat(n+1); };
   $('#menuBtn').onclick=()=>{ perdeKapat(); seviyelerGoster(O.c); };
 }
 
+// ---------- baykuş tepkileri ----------
+function ucBaykus(ifade){
+  const sec=secili(), sira=Object.keys(KARAKTERLER).filter(a=>a!==sec); sira.splice(1,0,sec);
+  return `<div class="ucBaykus ${ifade==='uzgun'?'uzul':'sevin'}">${sira.map((ad,i)=>`<div class="ub ${ad===sec?'ana':''}" style="--g:${i*0.12}s"><img src="${resim(ad,ifade)}" alt="${ad}">${ifade==='uzgun'?'<i class="yas"></i><i class="yas y2"></i>':''}</div>`).join('')}</div>`;
+}
+function alkis(kombo){
+  const ad=secili(), renk=KARAKTERLER[ad].renk, yer=$('#tahta').getBoundingClientRect();
+  const d=document.createElement('div'); d.className='alkis';
+  d.style.left=(yer.left+yer.width/2)+'px'; d.style.top=(yer.top+Math.min(yer.height*0.38,170))+'px';
+  const kanat=y=>`<svg class="kanat ${y}" viewBox="0 0 40 60"><path d="M20 2 C34 10 40 34 30 58 C22 50 6 40 4 22 C3 12 10 4 20 2Z" fill="${renk}" stroke="#5a3418" stroke-width="2.5"/><path d="M14 18 Q22 26 18 40 M22 14 Q30 24 26 44" stroke="#5a3418" stroke-width="1.8" fill="none" opacity=".55"/></svg>`;
+  d.innerHTML=`<div class="alkisGovde">${kanat('sol')}<img src="${resim(ad,'mutlu')}" alt="">${kanat('sag')}</div><b>${M('bravo')} ${M('kombo',{n:kombo})}</b>`+
+    Array.from({length:7},(_,i)=>`<span class="el" style="--x:${(i-3)*34}px;--d:${i*0.06}s">👏</span>`).join('');
+  document.body.appendChild(d); setTimeout(()=>d.remove(),1600);
+  ton(1046,.07,'square',.06); ton(1046,.07,'square',.06,.18); ton(1046,.07,'square',.06,.36);
+}
+// ---------- dil seçimi ----------
+function dilSec(){
+  perde(`<h2>🌐 ${M('dil')}</h2><div class="dilListe">${Object.entries(DILLER).map(([k,ad])=>`<button class="btn ${k===DIL?'':'mavi'} kucuk" data-d="${k}">${ad}</button>`).join('')}</div>`);
+  $('#perde').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ DIL=b.dataset.d; kayit.dil=DIL; kaydet(); perdeKapat(); girisGoster(); });
+}
+
 // ---------- başlat ----------
 window.addEventListener('DOMContentLoaded',()=>{
-  spriteKur();
+  spriteKur(); metinleriUygula();
   $('#albumBtn').onclick=albumGoster; $('#albumGeri').onclick=girisGoster;
   $('#karakterBtn').onclick=karakterGoster; $('#karGeri').onclick=girisGoster;
   $('#oynaBtn').onclick=()=>oyunBaslat(enYuksekAcik());
   $('#sehirlerBtn').onclick=haritaGoster; $('#ligBtn').onclick=ligGoster; $('#ligGeri').onclick=girisGoster;
   $('#sesBtn').onclick=()=>{ kayit.ses=!kayit.ses; kaydet(); girisGoster(); };
+  $('#dilBtn').onclick=dilSec;
   $('#haritaGeri').onclick=girisGoster;
   $('#sevGeri').onclick=haritaGoster;
   $('#oyunGeri').onclick=()=>{ seviyelerGoster(O.c); };
